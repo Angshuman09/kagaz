@@ -23,7 +23,7 @@ const Header = ({ name }: { name: string }) => {
   console.log(getUser);
 
   return (
-    <header className="h-16 sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80 px-4 lg:px-8 flex items-center justify-between">
+    <header className="h-16 sticky top-0 z-30 bg-[#FAFAFA]/95 backdrop-blur-sm border-b border-slate-200/50 px-4 lg:px-8 flex items-center justify-between">
       <div className="flex items-center gap-4">
         <div className="hidden lg:block">
           <h1 className="text-lg font-semibold tracking-tight text-slate-900">{name}</h1>
@@ -42,7 +42,13 @@ const Header = ({ name }: { name: string }) => {
           <p className="text-sm font-medium text-slate-900">
             {user?.firstName}
           </p>
-          <p className="text-xs text-slate-500">
+          <p
+            className={`text-xs ${
+              getUser?.upgrade
+                ? "text-[#9A7B1F] font-medium"
+                : "text-slate-500"
+            }`}
+          >
             {getUser && getUser?.upgrade == true ? "Pro plan" : "Free plan"}
           </p>
         </div>

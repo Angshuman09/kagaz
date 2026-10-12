@@ -40,7 +40,7 @@ export default function Dashboard() {
       {path === '/dashboard/upgrade' && <Upgrade/>}
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0 bg-slate-50/70">
+      <div className="flex-1 flex flex-col min-w-0 bg-[#FAFAFA]">
         {/* Header */}
         <Header name="Dashboard"/>
 
@@ -68,7 +68,7 @@ export default function Dashboard() {
           ) : getAllFiles.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center px-4 py-16">
               <div className="relative mb-5">
-                <div className="absolute inset-0 rounded-2xl bg-indigo-200/40 blur-xl" />
+                <div className="absolute inset-0 rounded-2xl bg-[#D4AF37]/20 blur-xl" />
                 <div className="relative w-16 h-16 rounded-2xl bg-white ring-1 ring-slate-200 shadow-sm flex items-center justify-center">
                   <FileText size={28} className="text-slate-400" />
                 </div>
@@ -78,7 +78,7 @@ export default function Dashboard() {
                 Upload a PDF to start taking notes alongside it, with AI answers grounded in your document.
               </p>
               <FileUpload>
-                <Button className="rounded-full px-6 shadow-sm gap-2">
+                <Button className="rounded-lg bg-slate-900 hover:bg-slate-800 px-6 shadow-sm gap-2 cursor-pointer">
                   <Upload size={16} />
                   Upload your first PDF
                 </Button>
@@ -102,7 +102,7 @@ export default function Dashboard() {
                 {getAllFiles.map((pdf) => (
                   <div
                     key={pdf.fileId}
-                    className="group relative bg-white rounded-xl border border-slate-200/80 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-xl hover:shadow-slate-200/70 text-left"
+                    className="group relative bg-white rounded-xl border border-slate-200 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-lg hover:shadow-slate-200/60 text-left"
                   >
                     <button
                       type="button"

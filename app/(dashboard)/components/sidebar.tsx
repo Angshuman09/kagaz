@@ -37,14 +37,14 @@ export const Sidebar = () => {
 
   const navItemClass = (active: boolean) =>
     active
-      ? "flex items-center gap-3 px-3 py-2.5 rounded-full w-full transition-all font-medium text-sm bg-gray-100 hover:bg-gray-200 cursor-pointer"
-      : "flex items-center gap-3 px-3 py-2.5 rounded-full text-slate-600 w-full hover:bg-slate-100 hover:text-slate-900 transition-colors font-medium text-sm";
+      ? "flex items-center gap-3 px-3 py-2.5 rounded-lg w-full transition-colors font-medium text-sm bg-white border border-slate-200 text-slate-900 shadow-sm cursor-pointer"
+      : "flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 w-full border border-transparent hover:bg-white hover:border-slate-200 hover:text-slate-900 transition-colors font-medium text-sm cursor-pointer";
 
   return (
     <>
       <button
         onClick={() => setSidebarOpen(!sidebarOpen)}
-        className="lg:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-white shadow-lg"
+        className="lg:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-white border border-slate-200 shadow-sm"
       >
         {sidebarOpen ? <X size={24} /> : <Menu size={24} />}
       </button>
@@ -59,7 +59,7 @@ export const Sidebar = () => {
       <aside
         className={`
           fixed lg:static inset-y-0 left-0 z-40
-          w-72 bg-white border-r border-slate-200/80
+          w-72 bg-[#FAFAFA] border-r border-slate-200/50
           transform transition-transform duration-300 ease-in-out
           ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
           flex flex-col
@@ -68,7 +68,7 @@ export const Sidebar = () => {
         {/* Logo */}
         <div
           onClick={() => router.push("/")}
-          className="h-16 flex items-center px-6 border-b border-slate-200/80 cursor-pointer"
+          className="h-16 flex items-center px-6 border-b border-slate-200/50 cursor-pointer"
         >
           <div className="flex items-center gap-2.5">
             <Image src={"/logo.png"} width={20} height={20} alt="logo"/>
@@ -79,7 +79,7 @@ export const Sidebar = () => {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 px-4 py-5 space-y-5.5">
+        <nav className="flex-1 px-4 py-5 space-y-2">
           <button
             onClick={() => router.push("/dashboard")}
             className={navItemClass(path === "/dashboard")}
@@ -93,7 +93,7 @@ export const Sidebar = () => {
               disabled={
                 getAllFiles?.length === 5 && currentUser?.upgrade === false
               }
-              className="flex items-center gap-3 px-3 py-2.5 rounded-full w-full text-white hover:from-slate-800 hover:to-slate-600 transition-all cursor-pointer font-medium text-sm shadow-sm hover:shadow"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-lg w-full bg-slate-900 text-white hover:bg-slate-800 transition-colors cursor-pointer font-medium text-sm shadow-sm"
             >
               <Upload size={18} />
               <span>Upload PDF</span>
@@ -104,9 +104,9 @@ export const Sidebar = () => {
             onClick={() => router.push("/dashboard/upgrade")}
             className={navItemClass(path === "/dashboard/upgrade")}
           >
-            <Crown size={18} className="text-amber-500" />
+            <Crown size={18} className="text-[#D4AF37]" />
             <span>Upgrade</span>
-            <span className="ml-auto text-[10px] font-bold bg-amber-50 text-amber-600 px-2 py-0.5 rounded-full ring-1 ring-inset ring-amber-200/70">
+            <span className="ml-auto text-[10px] font-bold bg-[#D4AF37] text-black px-2 py-0.5 rounded-full tracking-wide">
               PRO
             </span>
           </button>
@@ -114,8 +114,8 @@ export const Sidebar = () => {
 
         {/* Progress Section */}
         {currentUser?.upgrade === false && (
-          <div className="p-4 border-t border-slate-200/80 space-y-3">
-            <div className="p-4 rounded-xl border border-slate-200/80 bg-gradient-to-b from-white to-slate-50 shadow-sm">
+          <div className="p-4 border-t border-slate-200/50 space-y-3">
+            <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm">
               <div className="flex items-center justify-between mb-2.5">
                 <span className="flex items-center gap-1.5 text-sm font-medium text-slate-700">
                   <HardDrive size={14} className="text-slate-400" />
@@ -127,7 +127,7 @@ export const Sidebar = () => {
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200/80">
                 <div
-                  className="h-full rounded-full bg-gray-600"
+                  className="h-full rounded-full bg-[#D4AF37] transition-all duration-500"
                   style={{ width: `${progressValue}%` }}
                 />
               </div>
@@ -140,7 +140,7 @@ export const Sidebar = () => {
 
             <button
               onClick={() => router.push("/dashboard/upgrade")}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-gray-900 hover:bg-black cursor-pointer text-white text-sm font-semibold"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 cursor-pointer text-white text-sm font-semibold transition-colors"
             >
               Upgrade Plan
             </button>
