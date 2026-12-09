@@ -2,29 +2,13 @@
 
 import { EditorExtension } from './Editor-extension'
 import { EditorContent, Editor } from '@tiptap/react'
-import { useQuery } from 'convex/react'
-import { api } from '@/convex/_generated/api'
-import { useParams } from 'next/navigation'
-import { useEffect } from 'react'
 
 interface EditorExtensionProps {
     editor: Editor | null
+    onSave: () => Promise<void>
 }
 
-export const TextEditor = ({editor}: EditorExtensionProps) => {
-
-    const { fileId } = useParams();
-    const getNotes = useQuery(api.notes.getNotes, fileId ? { fileId: fileId as string } : "skip");
-
-    useEffect(() => {
-        // Only load saved content once the query has resolved AND a note exists.
-        // Calling setContent(undefined) wipes the document — e.g. while an
-        // AI answer is still streaming.
-        if (getNotes && editor && getNotes.length > 0 && getNotes[0]?.note) {
-            editor.commands.setContent(getNotes[0].note);
-        }
-    }, [getNotes, editor])
-
+export const TextEditor = ({editor, onSave}: EditorExtensionProps) => {
     if (!editor) {
         return null
     }
@@ -33,7 +17,7 @@ export const TextEditor = ({editor}: EditorExtensionProps) => {
         <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl bg-white">
             {/* Toolbar */}
             <div className="sticky top-0 z-10 shrink-0 border-b border-slate-200/80 bg-white/95 backdrop-blur-sm">
-                <EditorExtension editor={editor} />
+                <EditorExtension editor={editor} onSave={onSave} />
             </div>
 
             {/* Editor Area */}

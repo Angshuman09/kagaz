@@ -1,9 +1,8 @@
+'use client'
+
 import { Button } from "@/components/ui/button";
 import { UserButton } from "@clerk/nextjs";
 import { useParams } from "next/navigation";
-import { useMutation } from "convex/react";
-import { api } from "@/convex/_generated/api";
-import { useUser } from "@clerk/nextjs";
 import { useState } from "react";
 import { Editor } from "@tiptap/react";
 import {
@@ -16,12 +15,11 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { DeleteFileDialog } from "@/components/delete-file-dialog";
-import { toast } from "sonner";
+import type { EditorSaveState } from "./editor/useEditorAutosave";
 
-type SaveState = "idle" | "saving" | "saved" | "error";
-
-const saveStateLabel: Record<SaveState, string> = {
-  idle: "Manual save",
+const saveStateLabel: Record<EditorSaveState, string> = {
+  idle: "Ready",
+  unsaved: "Unsaved changes",
   saving: "Saving…",
   saved: "Saved",
   error: "Save failed",
@@ -30,12 +28,20 @@ const saveStateLabel: Record<SaveState, string> = {
 export const WorkspaceHeader = ({
   fileName,
   editor,
+  saveState,
+  errorMessage,
+  lastSavedAt,
+  onSave,
   pdfVisible,
   onTogglePdf,
   onOpenAi,
 }: {
   fileName: string;
   editor: Editor | null;
+  saveState: EditorSaveState;
+  errorMessage: string | null;
+  lastSavedAt: number | null;
+  onSave: () => Promise<void>;
   pdfVisible: boolean;
   onTogglePdf: () => void;
   onOpenAi: () => void;
@@ -44,40 +50,34 @@ export const WorkspaceHeader = ({
   const { fileId } = useParams();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
-  const [saveState, setSaveState] = useState<SaveState>("idle");
-
-  const { user } = useUser();
-  const saveNote = useMutation(api.notes.saveNote);
 
   const HandleSave = async () => {
     if (!editor || saveState === "saving") return;
-
-    setSaveState("saving");
     try {
-      await saveNote({
-        fileId: fileId as string,
-        note: editor.getHTML(),
-        createBy: user?.primaryEmailAddress?.emailAddress as string,
-      });
-      setSaveState("saved");
+      await onSave();
     } catch {
-      setSaveState("error");
-      toast.error("Failed to save. Please try again.");
+      // The shared hook exposes Save failed + Retry; don't create an
+      // unhandled rejection from a button event.
     }
   };
 
-  const handleBack = () => {
+  const handleBack = async () => {
+    try {
+      await onSave();
+    } catch {
+      // Don't block navigation because of an already-visible save failure.
+    }
     router.back();
   };
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-slate-200/80 bg-white/95 px-3 backdrop-blur-md sm:px-4 lg:px-5">
+    <header className="relative z-[60] flex h-14 shrink-0 items-center justify-between gap-3 border-b border-slate-200/80 bg-white/95 px-3 backdrop-blur-md sm:px-4 lg:px-5">
       {/* Left: back + document title */}
       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <button
           type="button"
           aria-label="Go back"
-          onClick={handleBack}
+          onClick={() => void handleBack()}
           className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 cursor-pointer"
         >
           <Undo2 size={17} />
@@ -95,10 +95,36 @@ export const WorkspaceHeader = ({
 
         <span
           aria-live="polite"
-          className="hidden shrink-0 text-xs text-slate-400 md:inline"
+          title={errorMessage ?? undefined}
+          className={`hidden shrink-0 text-xs md:inline ${
+            saveState === "error"
+              ? "text-red-600"
+              : saveState === "saved"
+                ? "text-slate-400"
+                : "text-slate-400"
+          }`}
         >
           {saveStateLabel[saveState]}
+          {saveState === "saved" && lastSavedAt ? (
+            <span className="ml-1 text-slate-300">
+              ·{" "}
+              {new Date(lastSavedAt).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </span>
+          ) : null}
         </span>
+
+        {saveState === "error" && (
+          <button
+            type="button"
+            onClick={() => void HandleSave()}
+            className="hidden rounded-md border border-red-200 px-2 py-1 text-xs text-red-600 hover:bg-red-50 md:inline-flex cursor-pointer"
+          >
+            Retry
+          </button>
+        )}
       </div>
 
       {/* Right: PDF, AI, save, more */}
@@ -130,7 +156,7 @@ export const WorkspaceHeader = ({
         </button>
 
         <Button
-          onClick={HandleSave}
+          onClick={() => void HandleSave()}
           disabled={saveState === "saving" || !editor}
           className="h-8 rounded-md px-3 text-xs shadow-none"
           aria-label="Save document"
@@ -160,7 +186,7 @@ export const WorkspaceHeader = ({
           {moreOpen && (
             <div
               role="menu"
-              className="absolute right-0 top-10 z-50 w-44 rounded-lg border border-slate-200 bg-white p-1 shadow-lg"
+              className="absolute right-0 top-10 z-[60] w-44 rounded-lg border border-slate-200 bg-white p-1 shadow-lg"
             >
               <button
                 type="button"
@@ -205,6 +231,13 @@ export const WorkspaceHeader = ({
         onOpenChange={setDeleteOpen}
         fileId={fileId as string}
         fileName={fileName}
+        onBeforeDelete={async () => {
+          try {
+            await onSave();
+          } catch {
+            // Deletion can proceed even if a pending note save failed.
+          }
+        }}
         onDeleted={() => router.push("/dashboard")}
       />
     </header>

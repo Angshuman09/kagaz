@@ -14,6 +14,7 @@ import { WorkspaceHeader } from '../../components/workspace-header'
 import { PdfPanel, type PdfMode } from '../../components/PdfPanel'
 import { TextEditor } from '../../components/textEditor'
 import { EditorLink } from '../../components/editor/EditorLink'
+import { useEditorAutosave } from '../../components/editor/useEditorAutosave'
 import { WorkspaceSkeleton } from '@/app/skeleton/workspace-skeleton'
 import {
   useEffect,
@@ -167,6 +168,11 @@ const Workspace = () => {
     immediatelyRender: false,
   })
 
+  const autosave = useEditorAutosave(
+    editor,
+    fileId ? String(fileId) : null,
+  )
+
   // The PDF itself remains mounted in all modes; only its panel size changes.
   const pdfVisible = pdfMode !== 'editor'
   const editorMinSize =
@@ -218,6 +224,10 @@ const Workspace = () => {
       <WorkspaceHeader
         editor={editor}
         fileName={file.fileName}
+        saveState={autosave.saveState}
+        errorMessage={autosave.errorMessage}
+        lastSavedAt={autosave.lastSavedAt}
+        onSave={autosave.saveNow}
         pdfVisible={pdfVisible}
         onTogglePdf={() =>
           setPdfMode((current) => (current === 'editor' ? 'split' : 'editor'))
@@ -246,7 +256,7 @@ const Workspace = () => {
             minSize={editorMinSize}
             className="min-w-0"
           >
-            <TextEditor editor={editor} />
+            <TextEditor editor={editor} onSave={autosave.saveNow} />
           </Panel>
 
           <PanelResizeHandle

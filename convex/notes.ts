@@ -9,16 +9,16 @@ export const saveNote = mutation({
     },
 
     handler: async (ctx, args) => {
-        const record = await ctx.db.query("notes").filter((q) => q.eq(q.field("fileId"), args.fileId)).collect();
+        const record = await ctx.db.query("notes").filter((q) => q.eq(q.field("fileId"), args.fileId)).first();
 
-        if (record?.length === 0) {
+        if (record === null) {
             await ctx.db.insert("notes", {
                 fileId: args.fileId,
                 note: args.note,
                 createBy: args.createBy
             })
         } else {
-            await ctx.db.patch(record[0]._id, {
+            await ctx.db.patch(record._id, {
                 note: args.note
             })
         }

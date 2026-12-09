@@ -22,12 +22,14 @@ export function DeleteFileDialog({
     onOpenChange,
     fileId,
     fileName,
+    onBeforeDelete,
     onDeleted,
 }: {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     fileId: string | null;
     fileName?: string | null;
+    onBeforeDelete?: () => Promise<void>;
     onDeleted?: () => void;
 }) {
     const { user } = useUser();
@@ -38,6 +40,7 @@ export function DeleteFileDialog({
         if (!fileId) return;
         setLoading(true);
         try {
+            await onBeforeDelete?.();
             await deleteFile({
                 fileId,
                 userEmail: user?.primaryEmailAddress?.emailAddress as string,

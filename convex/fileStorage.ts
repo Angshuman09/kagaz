@@ -53,6 +53,22 @@ export const getFileData = query({
     }
 })
 
+export const getFileChunks = query({
+    args: {
+        fileId: v.string()
+    },
+
+    handler: async (ctx, args) => {
+        const documents = await ctx.db.query("documents")
+            .withIndex("by_file_id", (q) => q.eq("metadata.fileId", args.fileId))
+            .collect();
+
+        return documents
+            .sort((a, b) => a._creationTime - b._creationTime)
+            .map((document) => ({ text: document.text }));
+    }
+})
+
 // Looks up the file record for deletion (used by the DeleteFile action).
 export const getFileForDelete = internalQuery({
     args: {
