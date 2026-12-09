@@ -7,13 +7,13 @@ import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
 import TextAlign from '@tiptap/extension-text-align'
 import Underline from '@tiptap/extension-underline'
-import Link from '@tiptap/extension-link'
 import Image from '@tiptap/extension-image'
 import Highlight from '@tiptap/extension-highlight'
 import { useEditor } from '@tiptap/react'
 import { WorkspaceHeader } from '../../components/workspace-header'
 import { PdfPanel, type PdfMode } from '../../components/PdfPanel'
 import { TextEditor } from '../../components/textEditor'
+import { EditorLink } from '../../components/editor/EditorLink'
 import { WorkspaceSkeleton } from '@/app/skeleton/workspace-skeleton'
 import {
   useEffect,
@@ -152,7 +152,7 @@ const Workspace = () => {
         types: ['heading', 'paragraph'],
       }),
       Underline,
-      Link.configure({
+      EditorLink.configure({
         openOnClick: false,
       }),
       Image,

@@ -1,20 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Editor } from "@tiptap/react";
-import {
-  Bold,
-  Italic,
-  Underline,
-  AlignLeft,
-  AlignCenter,
-  AlignRight,
-  List,
-  ListOrdered,
-  Heading1,
-  Heading2,
-  Heading3,
-  Highlighter,
-  Sparkle,
-} from "lucide-react";
+import { Sparkle } from "lucide-react";
 
 import "@tiptap/extension-highlight";
 import "@tiptap/extension-underline";
@@ -24,6 +10,10 @@ import { api } from "@/convex/_generated/api.js";
 import { useParams } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
 import { toast } from "sonner";
+import { EditorToolbar } from "./editor/EditorToolbar";
+import { FloatingToolbar } from "./editor/FloatingToolbar";
+import { SlashCommand } from "./editor/SlashCommand";
+import { ToolbarDivider } from "./editor/ToolbarButton";
 
 interface EditorExtensionProps {
   editor: Editor | null;
@@ -335,163 +325,9 @@ Use markdown for formatting: **bold** for emphasis, *italic* for italic, - for b
   return (
     <div className="bg-white px-3 py-2">
       <div className="flex items-center gap-2 flex-wrap">
-        {/* Unified Toolbar Group */}
-        <div className="flex items-center gap-0.5 px-1 py-1">
-          {/* Headings */}
-          <button
-            onClick={() =>
-              editor.chain().focus().toggleHeading({ level: 1 }).run()
-            }
-            className={`p-2 rounded-md transition-all duration-150 ${
-              editor.isActive("heading", { level: 1 })
-                ? "bg-blue-50 text-blue-600 shadow-sm"
-                : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-            }`}
-            title="Heading 1"
-          >
-            <Heading1 className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() =>
-              editor.chain().focus().toggleHeading({ level: 2 }).run()
-            }
-            className={`p-2 rounded-md transition-all duration-150 ${
-              editor.isActive("heading", { level: 2 })
-                ? "bg-blue-50 text-blue-600 shadow-sm"
-                : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-            }`}
-            title="Heading 2"
-          >
-            <Heading2 className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() =>
-              editor.chain().focus().toggleHeading({ level: 3 }).run()
-            }
-            className={`p-2 rounded-md transition-all duration-150 ${
-              editor.isActive("heading", { level: 3 })
-                ? "bg-blue-50 text-blue-600 shadow-sm"
-                : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-            }`}
-            title="Heading 3"
-          >
-            <Heading3 className="w-4 h-4" />
-          </button>
+        <EditorToolbar editor={editor} />
 
-          {/* Divider */}
-          <div className="w-px h-6 bg-gray-200 mx-1" />
-
-          {/* Formatting */}
-          <button
-            onClick={() => editor.chain().focus().toggleBold().run()}
-            className={`p-2 rounded-md transition-all duration-150 ${
-              editor.isActive("bold")
-                ? "bg-blue-50 text-blue-600 shadow-sm"
-                : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-            }`}
-            title="Bold"
-          >
-            <Bold className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => editor.chain().focus().toggleItalic().run()}
-            className={`p-2 rounded-md transition-all duration-150 ${
-              editor.isActive("italic")
-                ? "bg-blue-50 text-blue-600 shadow-sm"
-                : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-            }`}
-            title="Italic"
-          >
-            <Italic className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => editor.chain().focus().toggleUnderline().run()}
-            className={`p-2 rounded-md transition-all duration-150 ${
-              editor.isActive("underline")
-                ? "bg-blue-50 text-blue-600 shadow-sm"
-                : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-            }`}
-            title="Underline"
-          >
-            <Underline className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => editor.chain().focus().toggleHighlight().run()}
-            className={`p-2 rounded-md transition-all duration-150 ${
-              editor.isActive("highlight")
-                ? "bg-amber-50 text-amber-600 shadow-sm"
-                : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-            }`}
-            title="Highlight"
-          >
-            <Highlighter className="w-4 h-4" />
-          </button>
-
-          {/* Divider */}
-          <div className="w-px h-6 bg-gray-200 mx-1" />
-
-          {/* Alignment */}
-          <button
-            onClick={() => editor.chain().focus().setTextAlign("left").run()}
-            className={`p-2 rounded-md transition-all duration-150 ${
-              editor.isActive({ textAlign: "left" })
-                ? "bg-blue-50 text-blue-600 shadow-sm"
-                : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-            }`}
-            title="Align Left"
-          >
-            <AlignLeft className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => editor.chain().focus().setTextAlign("center").run()}
-            className={`p-2 rounded-md transition-all duration-150 ${
-              editor.isActive({ textAlign: "center" })
-                ? "bg-blue-50 text-blue-600 shadow-sm"
-                : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-            }`}
-            title="Align Center"
-          >
-            <AlignCenter className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => editor.chain().focus().setTextAlign("right").run()}
-            className={`p-2 rounded-md transition-all duration-150 ${
-              editor.isActive({ textAlign: "right" })
-                ? "bg-blue-50 text-blue-600 shadow-sm"
-                : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-            }`}
-            title="Align Right"
-          >
-            <AlignRight className="w-4 h-4" />
-          </button>
-
-          {/* Divider */}
-          <div className="w-px h-6 bg-gray-200 mx-1" />
-
-          {/* Lists */}
-          <button
-            onClick={() => editor.chain().focus().toggleBulletList().run()}
-            className={`p-2 rounded-md transition-all duration-150 ${
-              editor.isActive("bulletList")
-                ? "bg-blue-50 text-blue-600 shadow-sm"
-                : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-            }`}
-            title="Bullet List"
-          >
-            <List className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => editor.chain().focus().toggleOrderedList().run()}
-            className={`p-2 rounded-md transition-all duration-150 ${
-              editor.isActive("orderedList")
-                ? "bg-blue-50 text-blue-600 shadow-sm"
-                : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-            }`}
-            title="Ordered List"
-          >
-            <ListOrdered className="w-4 h-4" />
-          </button>
-        </div>
+        <ToolbarDivider />
 
         {/* AI Button - Separate but cohesive */}
         <button
@@ -505,6 +341,9 @@ Use markdown for formatting: **bold** for emphasis, *italic* for italic, - for b
           <Sparkle className="w-4 h-4" />
           <span>{loading ? "Thinking..." : "Ask"}</span>
         </button>
+
+        <FloatingToolbar editor={editor} />
+        <SlashCommand editor={editor} />
       </div>
     </div>
   );

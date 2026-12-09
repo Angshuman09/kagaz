@@ -1,0 +1,411 @@
+'use client'
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { Editor } from "@tiptap/react";
+import type { LucideIcon } from "lucide-react";
+import {
+  Bold,
+  Code,
+  Heading1,
+  Heading2,
+  Heading3,
+  Italic,
+  Link2,
+  List,
+  ListOrdered,
+  Pilcrow,
+  Quote,
+  SquareCode,
+  Strikethrough,
+  Underline,
+} from "lucide-react";
+import type { EditorRange } from "./links";
+import { insertLink } from "./links";
+
+interface SlashState {
+  range: EditorRange;
+  query: string;
+}
+
+interface SlashCommandDefinition {
+  id: string;
+  title: string;
+  description: string;
+  keywords: string[];
+  icon: LucideIcon;
+  run: (editor: Editor, range: EditorRange) => void;
+}
+
+const slashCommands: SlashCommandDefinition[] = [
+  {
+    id: "paragraph",
+    title: "Paragraph",
+    description: "Plain text block",
+    keywords: ["p", "text", "paragraph"],
+    icon: Pilcrow,
+    run: (editor, range) =>
+      editor.chain().focus().deleteRange(range).setParagraph().run(),
+  },
+  {
+    id: "h1",
+    title: "Heading 1",
+    description: "Large section heading",
+    keywords: ["heading1", "title", "h1"],
+    icon: Heading1,
+    run: (editor, range) =>
+      editor.chain().focus().deleteRange(range).setHeading({ level: 1 }).run(),
+  },
+  {
+    id: "h2",
+    title: "Heading 2",
+    description: "Medium section heading",
+    keywords: ["heading2", "subtitle", "h2"],
+    icon: Heading2,
+    run: (editor, range) =>
+      editor.chain().focus().deleteRange(range).setHeading({ level: 2 }).run(),
+  },
+  {
+    id: "h3",
+    title: "Heading 3",
+    description: "Small section heading",
+    keywords: ["heading3", "h3"],
+    icon: Heading3,
+    run: (editor, range) =>
+      editor.chain().focus().deleteRange(range).setHeading({ level: 3 }).run(),
+  },
+  {
+    id: "bold",
+    title: "Bold",
+    description: "Strong emphasis",
+    keywords: ["strong", "bold"],
+    icon: Bold,
+    run: (editor, range) =>
+      editor.chain().focus().deleteRange(range).toggleBold().run(),
+  },
+  {
+    id: "italic",
+    title: "Italic",
+    description: "Emphasize text",
+    keywords: ["emphasis", "italic"],
+    icon: Italic,
+    run: (editor, range) =>
+      editor.chain().focus().deleteRange(range).toggleItalic().run(),
+  },
+  {
+    id: "underline",
+    title: "Underline",
+    description: "Underline text",
+    keywords: ["underline"],
+    icon: Underline,
+    run: (editor, range) =>
+      editor.chain().focus().deleteRange(range).toggleUnderline().run(),
+  },
+  {
+    id: "strike",
+    title: "Strikethrough",
+    description: "Cross out text",
+    keywords: ["strike", "strikethrough", "delete"],
+    icon: Strikethrough,
+    run: (editor, range) =>
+      editor.chain().focus().deleteRange(range).toggleStrike().run(),
+  },
+  {
+    id: "bullet",
+    title: "Bullet list",
+    description: "Create a simple list",
+    keywords: ["ul", "unordered", "list", "bullets"],
+    icon: List,
+    run: (editor, range) =>
+      editor.chain().focus().deleteRange(range).toggleBulletList().run(),
+  },
+  {
+    id: "numbered",
+    title: "Numbered list",
+    description: "Create an ordered list",
+    keywords: ["ol", "ordered", "numbers", "list"],
+    icon: ListOrdered,
+    run: (editor, range) =>
+      editor.chain().focus().deleteRange(range).toggleOrderedList().run(),
+  },
+  {
+    id: "quote",
+    title: "Blockquote",
+    description: "Capture a quotation",
+    keywords: ["blockquote", "quote"],
+    icon: Quote,
+    run: (editor, range) =>
+      editor.chain().focus().deleteRange(range).toggleBlockquote().run(),
+  },
+  {
+    id: "code",
+    title: "Code block",
+    description: "Preformatted code",
+    keywords: ["codeblock", "code-block", "pre", "snippet"],
+    icon: SquareCode,
+    run: (editor, range) =>
+      editor.chain().focus().deleteRange(range).toggleCodeBlock().run(),
+  },
+  {
+    id: "inline-code",
+    title: "Inline code",
+    description: "Mark code inline",
+    keywords: ["code", "monospace"],
+    icon: Code,
+    run: (editor, range) =>
+      editor.chain().focus().deleteRange(range).toggleCode().run(),
+  },
+  {
+    id: "link",
+    title: "Link",
+    description: "Insert or edit a link",
+    keywords: ["url", "href", "link"],
+    icon: Link2,
+    run: (editor, range) => insertLink(editor, range),
+  },
+];
+
+function filteredSlashCommands(query: string) {
+  const normalized = query.trim().toLowerCase();
+  if (!normalized) return slashCommands;
+
+  return slashCommands.filter((command) =>
+    [command.id, command.title, command.description, ...command.keywords]
+      .join(" ")
+      .toLowerCase()
+      .includes(normalized),
+  );
+}
+
+function findSlashQuery(editor: Editor): SlashState | null {
+  const { selection } = editor.state;
+  if (!selection.empty || !editor.isFocused) return null;
+
+  const { $from } = selection;
+  if ($from.parent.type.name === "codeBlock") return null;
+
+  const textBeforeCursor = $from.parent.textBetween(
+    0,
+    $from.parentOffset,
+    "\0",
+    "\0",
+  );
+  const match = textBeforeCursor.match(/(?:^|\s)\/([\w-]*)$/);
+  if (!match) return null;
+
+  const matchStart = match.index ?? 0;
+  const slashOffset = match[0].lastIndexOf("/");
+  const from = selection.from - match[0].length + slashOffset;
+  // matchStart is retained as a guard for runtimes without RegExp.index.
+  if (matchStart < 0 || from < 0) return null;
+
+  return {
+    range: { from, to: selection.from },
+    query: (match[1] ?? "").toLowerCase(),
+  };
+}
+
+export function SlashCommand({ editor }: { editor: Editor }) {
+  const [slashState, setSlashState] = useState<SlashState | null>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const queryRef = useRef("");
+
+  const closeSlash = useCallback(() => {
+    setSlashState(null);
+    queryRef.current = "";
+  }, []);
+
+  useEffect(() => {
+    const syncSlash = () => {
+      const next = findSlashQuery(editor);
+      if (!next) {
+        setSlashState(null);
+        queryRef.current = "";
+        return;
+      }
+
+      if (queryRef.current !== next.query) {
+        queryRef.current = next.query;
+        setActiveIndex(0);
+      }
+      setSlashState(next);
+    };
+
+    editor.on("update", syncSlash);
+    editor.on("selectionUpdate", syncSlash);
+    editor.on("blur", closeSlash);
+
+    return () => {
+      editor.off("update", syncSlash);
+      editor.off("selectionUpdate", syncSlash);
+      editor.off("blur", closeSlash);
+    };
+  }, [closeSlash, editor]);
+
+  const filteredCommands = useMemo(
+    () => filteredSlashCommands(slashState?.query ?? ""),
+    [slashState?.query],
+  );
+  const selectedIndex =
+    filteredCommands.length === 0
+      ? 0
+      : Math.min(activeIndex, filteredCommands.length - 1);
+
+  const runCommand = useCallback(
+    (command: SlashCommandDefinition) => {
+      if (!slashState) return;
+      const range = slashState.range;
+      closeSlash();
+      command.run(editor, range);
+    },
+    [closeSlash, editor, slashState],
+  );
+
+  useEffect(() => {
+    if (!slashState) return;
+
+    const dom = editor.view.dom;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing || event.metaKey || event.ctrlKey || event.altKey) {
+        return;
+      }
+
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        closeSlash();
+        return;
+      }
+
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        event.stopPropagation();
+        if (filteredCommands.length > 0) {
+          setActiveIndex(
+            (current) => (current + 1) % filteredCommands.length,
+          );
+        }
+        return;
+      }
+
+      if (event.key === "ArrowUp") {
+        event.preventDefault();
+        event.stopPropagation();
+        if (filteredCommands.length > 0) {
+          setActiveIndex(
+            (current) =>
+              (current - 1 + filteredCommands.length) % filteredCommands.length,
+          );
+        }
+        return;
+      }
+
+      if (
+        (event.key === "Enter" && !event.shiftKey) ||
+        (event.key === "Tab" && !event.shiftKey)
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        const command = filteredCommands[selectedIndex];
+        if (command) runCommand(command);
+        return;
+      }
+
+      // Keep slash-command keyboard handling from leaking into editor shortcuts.
+      if (event.key === "Tab") {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+
+    dom.addEventListener("keydown", handleKeyDown, true);
+    return () => dom.removeEventListener("keydown", handleKeyDown, true);
+  }, [closeSlash, editor, filteredCommands, runCommand, selectedIndex, slashState]);
+
+  useEffect(() => {
+    if (!slashState) return;
+    const selected = document.getElementById(
+      `kagaz-slash-command-${filteredCommands[selectedIndex]?.id ?? ""}`,
+    );
+    selected?.scrollIntoView({ block: "nearest" });
+  }, [filteredCommands, selectedIndex, slashState]);
+
+  if (!slashState) return null;
+
+  let left = 16;
+  let top = 16;
+  const menuWidth = 292;
+  try {
+    const coordinates = editor.view.coordsAtPos(slashState.range.from);
+    left = Math.max(12, Math.min(coordinates.left, window.innerWidth - menuWidth - 12));
+    top = Math.max(
+      12,
+      Math.min(coordinates.bottom + 8, window.innerHeight - 280),
+    );
+  } catch {
+    // Keep the menu usable if a transient ProseMirror position is no longer valid.
+  }
+
+  return (
+    <div
+      ref={menuRef}
+      role="listbox"
+      aria-label="Slash commands"
+      aria-activedescendant={
+        filteredCommands[selectedIndex]
+          ? `kagaz-slash-command-${filteredCommands[selectedIndex].id}`
+          : undefined
+      }
+      className="fixed z-50 max-h-72 w-[292px] overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"
+      style={{ left, top }}
+    >
+      <div className="px-2 pb-1.5 pt-1 text-[11px] font-medium uppercase tracking-wide text-slate-400">
+        Commands
+      </div>
+
+      {filteredCommands.length === 0 ? (
+        <div className="px-3 py-4 text-center text-sm text-slate-400">
+          No matching commands
+        </div>
+      ) : (
+        filteredCommands.map((command, index) => {
+          const Icon = command.icon;
+          const selected = index === selectedIndex;
+          return (
+            <button
+              key={command.id}
+              id={`kagaz-slash-command-${command.id}`}
+              type="button"
+              role="option"
+              aria-selected={selected}
+              onMouseDown={(event) => event.preventDefault()}
+              onMouseEnter={() => setActiveIndex(index)}
+              onClick={() => runCommand(command)}
+              className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors cursor-pointer ${
+                selected
+                  ? "bg-slate-100 text-slate-950"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+              }`}
+            >
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-slate-200 bg-white text-slate-500">
+                <Icon className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-medium">
+                  {command.title}
+                </span>
+                <span className="block truncate text-xs text-slate-400">
+                  {command.description}
+                </span>
+              </span>
+            </button>
+          );
+        })
+      )}
+
+      <div className="mt-1 border-t border-slate-100 px-2 pb-1 pt-2 text-[10px] text-slate-400">
+        ↑↓ navigate · Enter select · Esc close
+      </div>
+    </div>
+  );
+}
