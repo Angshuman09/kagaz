@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { Inter, Outfit } from "next/font/google";
+import { Fraunces, Inter } from "next/font/google";
 import ConvexClientProvider from "@/components/ConvexClientProvider";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Toaster } from "@/components/ui/sonner";
-//@ts-ignore
 import "./globals.css";
 
 const inter = Inter({
@@ -12,19 +11,21 @@ const inter = Inter({
   display: "swap",
 });
 
-const outfit = Outfit({
-  variable: "--font-outfit",
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
   subsets: ["latin"],
+  weight: ["400", "500"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "Kagaz",
-  description: "Smart note-taking editor",
-  icons:"/logo.png",
+  description: "Your intelligent notebook for any document.",
+  icons: "/logo.png",
   openGraph: {
     title: "Kagaz",
-    description: "Smart note-taking editor",
+    description: "Your intelligent notebook for any document.",
     url: "https://kagaz-notes.vercel.app",
     siteName: "Kagaz",
     images: [
@@ -36,11 +37,10 @@ export const metadata: Metadata = {
     ],
     type: "website",
   },
-
   twitter: {
     card: "summary_large_image",
     title: "Kagaz",
-    description: "Smart note-taking editor",
+    description: "Your intelligent notebook for any document.",
     images: ["/home-page.png"],
   },
 };
@@ -53,8 +53,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${inter.variable} ${outfit.variable} antialiased font-sans`}
-        style={{ fontFamily: "var(--font-inter)" }}
+        className={`${inter.variable} ${fraunces.variable} bg-[var(--bg)] font-sans text-[var(--ink)] antialiased`}
       >
         <ClerkProvider dynamic>
           <ConvexClientProvider>{children}</ConvexClientProvider>

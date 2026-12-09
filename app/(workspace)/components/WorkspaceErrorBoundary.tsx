@@ -1,10 +1,14 @@
-'use client'
+"use client";
 
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { WorkspaceState } from "./WorkspaceState";
 
-interface Props { children: ReactNode; }
-interface State { error: Error | null; }
+interface Props {
+  children: ReactNode;
+}
+interface State {
+  error: Error | null;
+}
 
 export class WorkspaceErrorBoundary extends Component<Props, State> {
   state: State = { error: null };
@@ -20,7 +24,7 @@ export class WorkspaceErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.error) {
       return (
-        <div className="flex h-dvh bg-slate-50/70">
+        <div className="flex h-dvh bg-[var(--bg)]">
           <WorkspaceState
             role="alert"
             title="Couldn't open this document"

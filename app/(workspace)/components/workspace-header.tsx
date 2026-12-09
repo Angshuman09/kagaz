@@ -1,8 +1,8 @@
-'use client'
+"use client";
 
 import { Button } from "@/components/ui/button";
 import { UserButton } from "@clerk/nextjs";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Editor } from "@tiptap/react";
 import {
@@ -13,7 +13,6 @@ import {
   Trash2,
   Undo2,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { DeleteFileDialog } from "@/components/delete-file-dialog";
 import type { EditorSaveState } from "./editor/useEditorAutosave";
 
@@ -74,8 +73,7 @@ export const WorkspaceHeader = ({
     try {
       await onSave();
     } catch {
-      // The shared hook exposes Save failed + Retry; don't create an
-      // unhandled rejection from a button event.
+      // The shared hook exposes Save failed + Retry.
     }
   };
 
@@ -89,22 +87,26 @@ export const WorkspaceHeader = ({
   };
 
   return (
-    <header className="relative z-[60] flex h-14 shrink-0 items-center justify-between gap-3 border-b border-slate-200/80 bg-white/95 px-3 backdrop-blur-md sm:px-4 lg:px-5">
+    <header className="relative z-[60] flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[var(--hairline)] bg-[var(--surface)]/95 px-3 backdrop-blur-md sm:px-4 lg:px-5">
       {/* Left: back + document title */}
       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <button
           type="button"
           aria-label="Go back"
           onClick={() => void handleBack()}
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 cursor-pointer"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] text-[var(--ink-muted)] transition-colors duration-200 hover:bg-[var(--bg)] hover:text-[var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]/30 cursor-pointer"
         >
-          <Undo2 size={17} />
+          <Undo2 size={17} strokeWidth={1.5} />
         </button>
 
         <div className="flex min-w-0 items-center gap-2">
-          <FileText size={14} className="hidden shrink-0 text-slate-400 sm:block" />
+          <FileText
+            size={15}
+            strokeWidth={1.5}
+            className="hidden shrink-0 text-[var(--ink-muted)] sm:block"
+          />
           <h1
-            className="max-w-[35vw] truncate text-sm font-medium text-slate-800 sm:max-w-[28vw] lg:max-w-md"
+            className="max-w-[35vw] truncate font-serif text-base font-medium text-[var(--ink)] sm:max-w-[28vw] lg:max-w-md"
             title={fileName}
           >
             {fileName}
@@ -116,15 +118,13 @@ export const WorkspaceHeader = ({
           title={errorMessage ?? undefined}
           className={`hidden shrink-0 text-xs md:inline ${
             saveState === "error"
-              ? "text-red-600"
-              : saveState === "saved"
-                ? "text-slate-400"
-                : "text-slate-400"
+              ? "text-destructive"
+              : "text-[var(--ink-muted)]"
           }`}
         >
           {saveStateLabel[saveState]}
           {saveState === "saved" && lastSavedAt ? (
-            <span className="ml-1 text-slate-300">
+            <span className="ml-1 opacity-75">
               ·{" "}
               {new Date(lastSavedAt).toLocaleTimeString([], {
                 hour: "2-digit",
@@ -138,7 +138,7 @@ export const WorkspaceHeader = ({
           <button
             type="button"
             onClick={() => void HandleSave()}
-            className="hidden rounded-md border border-red-200 px-2 py-1 text-xs text-red-600 hover:bg-red-50 md:inline-flex cursor-pointer"
+            className="hidden rounded-[10px] border border-red-200 px-2.5 py-1 text-xs text-destructive hover:bg-red-50 md:inline-flex cursor-pointer"
           >
             Retry
           </button>
@@ -153,13 +153,13 @@ export const WorkspaceHeader = ({
           aria-expanded={pdfVisible}
           aria-controls="pdf-panel"
           onClick={onTogglePdf}
-          className={`inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 cursor-pointer ${
+          className={`inline-flex h-9 items-center gap-1.5 rounded-[10px] px-2.5 text-xs font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]/30 cursor-pointer ${
             pdfVisible
-              ? "bg-slate-100 text-slate-900"
-              : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+              ? "bg-[var(--brand-soft)] text-[var(--ink)]"
+              : "text-[var(--ink-muted)] hover:bg-[var(--bg)] hover:text-[var(--ink)]"
           }`}
         >
-          <FileText size={15} />
+          <FileText size={15} strokeWidth={1.5} />
           <span className="hidden sm:inline">PDF</span>
         </button>
 
@@ -167,19 +167,20 @@ export const WorkspaceHeader = ({
           type="button"
           aria-label="Open AI assistant"
           onClick={onOpenAi}
-          className="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 cursor-pointer"
+          className="inline-flex h-9 items-center gap-1.5 rounded-[10px] px-2.5 text-xs font-medium text-[var(--ink-muted)] transition-colors duration-200 hover:bg-[var(--bg)] hover:text-[var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]/30 cursor-pointer"
         >
-          <Sparkle size={15} />
+          <Sparkle size={15} strokeWidth={1.5} />
           <span className="hidden lg:inline">AI</span>
         </button>
 
         <Button
           onClick={() => void HandleSave()}
           disabled={saveState === "saving" || !editor}
-          className="h-8 rounded-md px-3 text-xs shadow-none"
+          size="sm"
+          className="h-9 rounded-[10px] px-3.5 text-xs"
           aria-label="Save document"
         >
-          <Save size={14} />
+          <Save size={14} strokeWidth={1.5} />
           <span className="hidden sm:inline">
             {saveState === "saving" ? "Saving…" : "Save"}
           </span>
@@ -201,9 +202,9 @@ export const WorkspaceHeader = ({
             aria-expanded={moreOpen}
             aria-controls="kagaz-more-actions"
             onClick={() => setMoreOpen((current) => !current)}
-            className="grid h-8 w-8 place-items-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 cursor-pointer"
+            className="grid h-9 w-9 place-items-center rounded-[10px] text-[var(--ink-muted)] transition-colors duration-200 hover:bg-[var(--bg)] hover:text-[var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]/30 cursor-pointer"
           >
-            <Ellipsis size={17} />
+            <Ellipsis size={17} strokeWidth={1.5} />
           </button>
 
           {moreOpen && (
@@ -211,7 +212,7 @@ export const WorkspaceHeader = ({
               ref={moreMenuRef}
               id="kagaz-more-actions"
               role="menu"
-              className="absolute right-0 top-10 z-[60] w-44 rounded-lg border border-slate-200 bg-white p-1 shadow-lg"
+              className="absolute right-0 top-11 z-[60] w-44 rounded-[12px] border border-[var(--hairline)] bg-[var(--surface)] p-1 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
             >
               <button
                 type="button"
@@ -220,9 +221,9 @@ export const WorkspaceHeader = ({
                   setMoreOpen(false);
                   void HandleSave();
                 }}
-                className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200 cursor-pointer"
+                className="flex w-full items-center gap-2 rounded-[8px] px-3 py-2 text-left text-sm text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg)] hover:text-[var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]/30 cursor-pointer"
               >
-                <Save size={14} />
+                <Save size={14} strokeWidth={1.5} />
                 Save
               </button>
               <button
@@ -232,9 +233,9 @@ export const WorkspaceHeader = ({
                   setMoreOpen(false);
                   setDeleteOpen(true);
                 }}
-                className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-slate-600 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-200 cursor-pointer"
+                className="flex w-full items-center gap-2 rounded-[8px] px-3 py-2 text-left text-sm text-[var(--ink-muted)] transition-colors hover:bg-red-50 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-200 cursor-pointer"
               >
-                <Trash2 size={14} />
+                <Trash2 size={14} strokeWidth={1.5} />
                 Delete file
               </button>
             </div>

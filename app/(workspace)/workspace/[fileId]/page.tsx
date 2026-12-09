@@ -164,7 +164,7 @@ const Workspace = () => {
     ],
     editorProps: {
       attributes: {
-        class: 'prose prose-slate max-w-none focus:outline-none min-h-[55vh]',
+        class: 'prose max-w-none focus:outline-none min-h-[55vh]',
       },
     },
     content: '',
@@ -239,7 +239,7 @@ const Workspace = () => {
   const file = getFileRecord[0]
 
   return (
-    <div className="flex h-dvh flex-col bg-slate-50/70">
+    <div className="flex h-dvh flex-col bg-[var(--bg)] text-[var(--ink)]">
       <WorkspaceHeader
         editor={editor}
         fileName={file.fileName}
@@ -280,7 +280,7 @@ const Workspace = () => {
 
           <PanelResizeHandle
             id="editor-pdf-resize"
-            className={`mx-1 w-1.5 cursor-col-resize rounded-full bg-slate-200/70 transition-colors hover:bg-slate-400 ${
+            className={`mx-1.5 w-1.5 cursor-col-resize rounded-full bg-[var(--hairline)] transition-colors hover:bg-[var(--brand)]/50 ${
               pdfMode === 'split' && !isSmallScreen ? '' : 'hidden'
             }`}
           />
@@ -319,7 +319,7 @@ const Workspace = () => {
               aria-hidden={!pdfVisible}
               className={
                 isSmallScreen && pdfVisible
-                  ? 'fixed inset-0 z-50 h-dvh w-screen bg-white'
+                  ? 'fixed inset-0 z-50 h-dvh w-screen bg-[var(--surface)]'
                   : 'h-full'
               }
             >

@@ -1,4 +1,4 @@
-'use client'
+"use client";
 
 import { useEffect, useState } from "react";
 import type { Editor } from "@tiptap/react";
@@ -42,20 +42,18 @@ export const EditorExtension = ({ editor, onSave }: EditorExtensionProps) => {
   }
 
   return (
-    <>
-      <div className="bg-white px-3 py-2">
-        <div className="flex items-center gap-2 flex-wrap">
-          <EditorToolbar editor={editor} />
+    <div className="bg-[var(--surface)] px-3 py-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <EditorToolbar editor={editor} />
 
-          <ToolbarDivider />
+        <ToolbarDivider />
 
-          {/* Contextual AI writing, not a separate chatbot workspace. */}
-          <AiAssistant editor={editor} onSave={onSave} />
+        {/* Contextual AI writing, not a separate chatbot workspace. */}
+        <AiAssistant editor={editor} onSave={onSave} />
 
-          <FloatingToolbar editor={editor} />
-          <SlashCommand editor={editor} />
-        </div>
+        <FloatingToolbar editor={editor} />
+        <SlashCommand editor={editor} />
       </div>
-    </>
+    </div>
   );
 };

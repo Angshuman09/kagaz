@@ -372,10 +372,10 @@ export function AiAssistant({
       onMouseDown={(event) => event.preventDefault()}
       onClick={() => void runAi(actionId)}
       disabled={loading}
-      className="rounded-lg border border-slate-200 px-3 py-2 text-left transition-colors hover:bg-slate-50 hover:border-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
+      className="rounded-[10px] border border-[var(--hairline)] bg-[var(--surface)] px-3 py-2 text-left transition-colors duration-200 hover:bg-[var(--bg)] hover:border-[#D5D2CA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]/30 disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
     >
-      <span className="block text-xs font-medium text-slate-800">{title}</span>
-      <span className="mt-0.5 block text-[11px] leading-4 text-slate-400">
+      <span className="block text-xs font-medium text-[var(--ink)]">{title}</span>
+      <span className="mt-0.5 block text-[11px] leading-4 text-[var(--ink-muted)]">
         {description}
       </span>
     </button>
@@ -394,12 +394,12 @@ export function AiAssistant({
         onMouseDown={(event) => event.preventDefault()}
         onClick={openAssistant}
         disabled={loading}
-        className="flex h-8 items-center gap-2 rounded-md bg-[#d8b131] px-3 text-xs font-medium text-white transition-colors hover:bg-[#D4AF37] disabled:pointer-events-none disabled:opacity-50 cursor-pointer"
+        className="flex h-8 items-center gap-1.5 rounded-[10px] border border-[var(--brand)]/25 bg-[var(--brand-soft)] px-3 text-xs font-medium text-[var(--ink)] transition-colors duration-200 hover:bg-[var(--brand)] hover:text-white disabled:pointer-events-none disabled:opacity-50 cursor-pointer"
       >
         {loading ? (
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={1.5} aria-hidden="true" />
         ) : (
-          <Sparkle className="h-4 w-4" aria-hidden="true" />
+          <Sparkle className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
         )}
         <span>{loading ? "Thinking..." : "Ask"}</span>
       </button>
@@ -412,14 +412,14 @@ export function AiAssistant({
           onKeyDown={(event) => {
             if (event.key === "Escape") closeAssistant();
           }}
-          className="absolute right-0 top-11 z-50 flex max-h-[min(78vh,42rem)] w-[min(92vw,30rem)] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
+          className="absolute right-0 top-10 z-50 flex max-h-[min(78vh,42rem)] w-[min(92vw,30rem)] flex-col overflow-hidden rounded-[16px] border border-[var(--hairline)] bg-[var(--surface)] shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
         >
-          <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-4 py-3">
+          <div className="flex shrink-0 items-center justify-between border-b border-[var(--hairline)] px-4 py-3">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">
+              <h2 className="font-serif text-base font-medium text-[var(--ink)]">
                 AI writing
               </h2>
-              <p className="mt-0.5 text-[11px] text-slate-400">
+              <p className="mt-0.5 text-[11px] text-[var(--ink-muted)]">
                 Contextual help for this document
               </p>
             </div>
@@ -427,19 +427,19 @@ export function AiAssistant({
               type="button"
               aria-label="Close AI assistant"
               onClick={closeAssistant}
-              className="grid h-7 w-7 place-items-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 cursor-pointer"
+              className="grid h-8 w-8 place-items-center rounded-[8px] text-[var(--ink-muted)] hover:bg-[var(--bg)] hover:text-[var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]/30 cursor-pointer"
             >
-              <X className="h-4 w-4" aria-hidden="true" />
+              <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             </button>
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto p-4">
             {hasSelection && selectedPreview && (
-              <div className="mb-3 rounded-lg bg-slate-50 px-3 py-2">
-                <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
+              <div className="mb-3 rounded-[10px] border border-[var(--hairline)] bg-[var(--bg)] px-3 py-2">
+                <p className="text-[10px] font-medium uppercase tracking-wide text-[var(--ink-muted)]">
                   Selected text
                 </p>
-                <p className="mt-1 line-clamp-3 text-xs leading-5 text-slate-600">
+                <p className="mt-1 line-clamp-3 text-xs leading-5 text-[var(--ink)]">
                   {selectedPreview}
                   {(savedSelectionRef.current?.selectedText.length ?? 0) >
                   SELECTION_PREVIEW_CHARS
@@ -451,7 +451,7 @@ export function AiAssistant({
 
             <label
               htmlFor="kagaz-ai-instruction"
-              className="mb-1.5 block text-xs font-medium text-slate-700"
+              className="mb-1.5 block text-xs font-medium text-[var(--ink)]"
             >
               What would you like to do?
             </label>
@@ -471,11 +471,11 @@ export function AiAssistant({
                   : "Ask your PDF a question…"
               }
               rows={3}
-              className="w-full resize-none rounded-lg border border-slate-200 px-3 py-2 text-sm leading-5 text-slate-800 outline-none placeholder:text-slate-400 focus-visible:border-slate-300 focus-visible:ring-2 focus-visible:ring-slate-200"
+              className="w-full resize-none rounded-[10px] border border-[var(--hairline)] bg-[var(--surface)] px-3 py-2 text-sm leading-5 text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)]/70 focus-visible:border-[var(--brand)] focus-visible:ring-2 focus-visible:ring-[var(--brand)]/30"
             />
 
             <div className="mt-3">
-              <p className="mb-2 text-[10px] font-medium uppercase tracking-wide text-slate-400">
+              <p className="mb-2 text-[10px] font-medium uppercase tracking-wide text-[var(--ink-muted)]">
                 Ask your document
               </p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -494,7 +494,7 @@ export function AiAssistant({
 
             {hasSelection && (
               <div className="mt-4">
-                <p className="mb-2 text-[10px] font-medium uppercase tracking-wide text-slate-400">
+                <p className="mb-2 text-[10px] font-medium uppercase tracking-wide text-[var(--ink-muted)]">
                   Selected text
                 </p>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -512,7 +512,7 @@ export function AiAssistant({
             )}
 
             <div className="mt-4">
-              <p className="mb-2 text-[10px] font-medium uppercase tracking-wide text-slate-400">
+              <p className="mb-2 text-[10px] font-medium uppercase tracking-wide text-[var(--ink-muted)]">
                 Whole document
               </p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -525,46 +525,46 @@ export function AiAssistant({
                 )}
               </div>
               {documentContextTruncated && (
-                <p className="mt-2 text-[11px] leading-4 text-amber-600">
+                <p className="mt-2 text-[11px] leading-4 text-[var(--ink-muted)]">
                   Long document context is truncated to the first{" "}
                   {MAX_DOCUMENT_CONTEXT_CHARS.toLocaleString()} characters for
                   this action.
                 </p>
               )}
               {documentChunks !== undefined && documentChunks.length === 0 && (
-                <p className="mt-2 text-[11px] text-slate-400">
+                <p className="mt-2 text-[11px] text-[var(--ink-muted)]">
                   No indexed PDF content found.
                 </p>
               )}
             </div>
 
             {(progress || error || result || loading) && (
-              <div className="mt-4 border-t border-slate-100 pt-4">
+              <div className="mt-4 border-t border-[var(--hairline)] pt-4">
                 {loading && (
                   <button
                     type="button"
                     onClick={() => abortRef.current?.abort()}
-                    className="mb-3 rounded-md border border-slate-200 px-2.5 py-1 text-xs text-slate-500 hover:bg-slate-50 hover:text-slate-900 cursor-pointer"
+                    className="mb-3 rounded-[10px] border border-[var(--hairline)] px-2.5 py-1 text-xs text-[var(--ink-muted)] hover:bg-[var(--bg)] hover:text-[var(--ink)] cursor-pointer"
                   >
                     Stop
                   </button>
                 )}
 
                 {progress && !error && (
-                  <p aria-live="polite" className="text-xs text-slate-400">
+                  <p aria-live="polite" className="text-xs text-[var(--ink-muted)]">
                     {progress}
                   </p>
                 )}
                 {error && (
-                  <p role="alert" className="text-xs leading-5 text-red-600">
+                  <p role="alert" className="text-xs leading-5 text-destructive">
                     {error}
                   </p>
                 )}
 
                 {result && (
                   <>
-                    <div className="mt-3 max-h-64 overflow-y-auto rounded-lg border border-slate-200 bg-slate-50 p-3">
-                      <p className="whitespace-pre-wrap text-xs leading-5 text-slate-700">
+                    <div className="mt-3 max-h-64 overflow-y-auto rounded-[10px] border border-[var(--hairline)] bg-[var(--bg)] p-3">
+                      <p className="whitespace-pre-wrap text-xs leading-5 text-[var(--ink)]">
                         {result}
                       </p>
                     </div>

@@ -1,20 +1,22 @@
-import { Heart } from "lucide-react";
+import Link from "next/link";
 
 const Footer = () => {
   return (
-    <footer className="border-t border-slate-200 mt-12 sm:mt-20 bg-white">
-      <div className="container mx-auto px-4 sm:px-6 py-6 sm:py-8 text-center text-slate-600 flex justify-between">
-        <p className="text-xs sm:text-sm flex justify-center items-center gap-2">
-          Made with
-          <Heart className="w-4 h-4 sm:w-5 sm:h-5 text-red-400 fill-red-400" />
-          by Angshu
-        </p>
-        <p className="text-xs sm:text-sm flex justify-center items-center gap-2">
+    <footer className="border-t border-[var(--hairline)] bg-[var(--bg)]">
+      <div className="mx-auto flex max-w-[1100px] flex-col items-start justify-between gap-4 px-6 py-8 text-sm text-[var(--ink-muted)] sm:flex-row sm:items-center">
+        <Link
+          href="/"
+          className="font-serif text-lg font-medium text-[var(--ink)]"
+        >
+          कागज़
+        </Link>
+
+        <div className="flex items-center gap-6">
           <a
-            href="https://github.com/Angshuman09"
+            href="https://github.com/Angshuman09/kagaz"
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-slate-900 transition-colors"
+            className="transition-colors duration-200 hover:text-[var(--brand)]"
           >
             GitHub
           </a>
@@ -22,19 +24,21 @@ const Footer = () => {
             href="https://x.com/AngshumanSpace"
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-slate-900 transition-colors"
+            className="transition-colors duration-200 hover:text-[var(--brand)]"
           >
-            Twitter
+            X
           </a>
           <a
             href="https://discord.com/users/1085467785389420615"
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-slate-900 transition-colors"
+            className="transition-colors duration-200 hover:text-[var(--brand)]"
           >
             Discord
           </a>
-        </p>
+        </div>
+
+        <p>© {new Date().getFullYear()} Kagaz</p>
       </div>
     </footer>
   );

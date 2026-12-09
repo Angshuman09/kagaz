@@ -1,36 +1,32 @@
 "use client";
-import Link from "next/link";
-import { ArrowLeft, Compass } from "lucide-react";
-import { Button } from "@/components/ui/button";
+
+import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 export default function NotFound() {
   const router = useRouter();
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-6 bg-[#FAFAFA] text-[#121212]">
-      <div className="text-center max-w-md">
-        {/* Icon */}
-        <div className="flex justify-center mb-6">
-          <div className="p-4 rounded-full border border-[#D4AF37]/30 bg-white shadow-sm">
-            <Compass className="w-8 h-8 text-[#D4AF37]" />
-          </div>
-        </div>
-
-        {/* 404 Text */}
-        <h1 className="text-6xl font-bold tracking-tight mb-2">404</h1>
-        <p className="text-lg text-[#121212]/70 mb-6">
-          The page you’re looking for doesn’t exist or has been moved.
+    <div className="flex min-h-screen items-center justify-center bg-[var(--bg)] px-6 text-[var(--ink)]">
+      <div className="max-w-md text-center">
+        <p className="text-sm text-[var(--ink-muted)]">404</p>
+        <h1 className="mt-2 font-serif text-[40px] font-normal leading-[1.1] tracking-[-0.02em] text-[var(--ink)] sm:text-[52px]">
+          Page not found
+        </h1>
+        <p className="mt-4 text-[16px] leading-[1.7] text-[var(--ink-muted)]">
+          The page you are looking for doesn&apos;t exist or has been moved.
         </p>
 
-        {/* Divider */}
-        <div className="w-16 h-px bg-[#D4AF37] mx-auto mb-6" />
+        <div className="mx-auto my-8 h-px w-16 bg-[var(--hairline)]" />
 
-        {/* Button */}
-        <Button variant={"ghost"} onClick={() => router.push("/")}>
-          <ArrowLeft size={16} />
-          Back to Home
-        </Button>
+        <button
+          type="button"
+          onClick={() => router.push("/")}
+          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] border border-[var(--hairline)] bg-[var(--surface)] px-[22px] py-3 text-sm font-medium text-[var(--ink)] transition-colors duration-200 hover:bg-[var(--brand-soft)] cursor-pointer"
+        >
+          <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
+          Back to home
+        </button>
       </div>
     </div>
   );

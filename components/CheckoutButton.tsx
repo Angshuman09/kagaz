@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useUser } from "@clerk/clerk-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 interface CheckoutButtonProps {
   productId?: string;
@@ -13,7 +14,8 @@ interface CheckoutButtonProps {
 }
 
 export default function CheckoutButton({
-  productId = process.env.NEXT_PUBLIC_DODO_PRODUCT_ID || "pdt_0Np0uOEX0S3ENoriL45Hf",
+  productId = process.env.NEXT_PUBLIC_DODO_PRODUCT_ID ||
+    "pdt_0Np0uOEX0S3ENoriL45Hf",
   className,
   children,
 }: CheckoutButtonProps) {
@@ -22,8 +24,9 @@ export default function CheckoutButton({
   const router = useRouter();
 
   useEffect(() => {
-    // Initialize the SDK once when the component mounts
-    const mode = (process.env.NEXT_PUBLIC_DODO_PAYMENTS_MODE || "test") as "test" | "live";
+    const mode = (process.env.NEXT_PUBLIC_DODO_PAYMENTS_MODE || "test") as
+      | "test"
+      | "live";
     DodoPayments.Initialize({
       mode,
       onEvent: (event) => {
@@ -70,7 +73,9 @@ export default function CheckoutButton({
       const data = await response.json();
 
       if (!response.ok || !data.checkout_url) {
-        throw new Error(data.error || data.message || "Failed to create checkout session");
+        throw new Error(
+          data.error || data.message || "Failed to create checkout session",
+        );
       }
 
       await DodoPayments.Checkout.open({
@@ -78,7 +83,10 @@ export default function CheckoutButton({
       });
     } catch (error: unknown) {
       console.error("Failed to open checkout:", error);
-      const message = error instanceof Error ? error.message : "Failed to open checkout. Please try again.";
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Failed to open checkout. Please try again.";
       toast.error(message);
       setIsLoading(false);
     }
@@ -86,11 +94,15 @@ export default function CheckoutButton({
 
   return (
     <button
+      type="button"
       onClick={handleCheckout}
       disabled={isLoading}
-      className={className}
+      className={cn(
+        "inline-flex min-h-[44px] items-center justify-center rounded-[10px] bg-[var(--brand)] px-[22px] py-3 text-sm font-medium text-white transition-all duration-200 hover:-translate-y-px hover:bg-[var(--brand-hover)] disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
+        className,
+      )}
     >
-      {isLoading ? "Processing..." : (children || "Upgrade Now")}
+      {isLoading ? "Processing..." : children || "Upgrade Now"}
     </button>
   );
 }

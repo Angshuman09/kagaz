@@ -356,15 +356,15 @@ export function SlashCommand({ editor }: { editor: Editor }) {
           ? `kagaz-slash-command-${filteredCommands[selectedIndex].id}`
           : undefined
       }
-      className="fixed z-50 max-h-72 w-[292px] overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"
+      className="fixed z-50 max-h-72 w-[292px] overflow-y-auto rounded-[16px] border border-[var(--hairline)] bg-[var(--surface)] p-1.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
       style={{ left, top }}
     >
-      <div className="px-2 pb-1.5 pt-1 text-[11px] font-medium uppercase tracking-wide text-slate-400">
+      <div className="px-2 pb-1.5 pt-1 text-[11px] font-medium uppercase tracking-wide text-[var(--ink-muted)]">
         Commands
       </div>
 
       {filteredCommands.length === 0 ? (
-        <div className="px-3 py-4 text-center text-sm text-slate-400">
+        <div className="px-3 py-4 text-center text-sm text-[var(--ink-muted)]">
           No matching commands
         </div>
       ) : (
@@ -381,20 +381,20 @@ export function SlashCommand({ editor }: { editor: Editor }) {
               onMouseDown={(event) => event.preventDefault()}
               onMouseEnter={() => setActiveIndex(index)}
               onClick={() => runCommand(command)}
-              className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors cursor-pointer ${
+              className={`flex w-full items-center gap-3 rounded-[10px] px-2.5 py-2 text-left transition-colors cursor-pointer ${
                 selected
-                  ? "bg-slate-100 text-slate-950"
-                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  ? "bg-[var(--brand-soft)] text-[var(--ink)]"
+                  : "text-[var(--ink-muted)] hover:bg-[var(--bg)] hover:text-[var(--ink)]"
               }`}
             >
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-slate-200 bg-white text-slate-500">
-                <Icon className="h-4 w-4" aria-hidden="true" />
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[8px] border border-[var(--hairline)] bg-[var(--surface)] text-[var(--ink-muted)]">
+                <Icon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span className="block truncate text-sm font-medium">
+                <span className="block truncate text-sm font-medium text-[var(--ink)]">
                   {command.title}
                 </span>
-                <span className="block truncate text-xs text-slate-400">
+                <span className="block truncate text-xs text-[var(--ink-muted)]">
                   {command.description}
                 </span>
               </span>
@@ -403,7 +403,7 @@ export function SlashCommand({ editor }: { editor: Editor }) {
         })
       )}
 
-      <div className="mt-1 border-t border-slate-100 px-2 pb-1 pt-2 text-[10px] text-slate-400">
+      <div className="mt-1 border-t border-[var(--hairline)] px-2 pb-1 pt-2 text-[10px] text-[var(--ink-muted)]">
         ↑↓ navigate · Enter select · Esc close
       </div>
     </div>

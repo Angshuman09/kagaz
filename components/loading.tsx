@@ -1,27 +1,17 @@
-import { motion } from "framer-motion";
+"use client";
+
+import { Loader2 } from "lucide-react";
 
 export default function LoadingPage() {
   return (
-    <div className="h-screen w-full flex items-center justify-center bg-black">
-      <div className="flex flex-col items-center gap-10">
-        {/* Elegant Spinner */}
-        <motion.div
-          className="w-14 h-14 rounded-full border-2 border-[#D4AF37]/30 border-t-[#D4AF37]"
-          animate={{ rotate: 360 }}
-          transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
+    <div className="flex h-screen w-full items-center justify-center bg-[var(--bg)]">
+      <div className="flex flex-col items-center gap-4">
+        <Loader2
+          className="h-6 w-6 animate-spin text-[var(--brand)] motion-reduce:animate-none"
+          strokeWidth={1.5}
+          aria-hidden="true"
         />
-
-        {/* Subtle Brand Line */}
-        <div className="w-24 h-px bg-[#D4AF37]/40" />
-
-        {/* Minimal Text */}
-        <motion.p
-          className="text-[#D4AF37] text-sm tracking-[0.35em] font-light"
-          animate={{ opacity: [0.5, 1, 0.5] }}
-          transition={{ repeat: Infinity, duration: 1.8 }}
-        >
-          LOADING
-        </motion.p>
+        <p className="text-sm text-[var(--ink-muted)]">Loading…</p>
       </div>
     </div>
   );

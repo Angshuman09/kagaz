@@ -1,17 +1,17 @@
-'use client'
-import Pricing from '@/app/pricing'
-import Header from '@/app/(dashboard)/components/header'
+"use client";
+
+import Pricing from "@/app/pricing";
+import Header from "@/app/(dashboard)/components/header";
 
 const Upgrade = () => {
-  const amount = 20
   return (
-    <div>
-        <Header name="Upgrade"/>
-        <Pricing/>
+    <div className="flex min-h-0 flex-1 flex-col bg-[var(--bg)]">
+      <Header name="Upgrade" />
+      <main className="flex-1 overflow-y-auto">
+        <Pricing />
+      </main>
     </div>
-  )
-}
+  );
+};
 
-
-
-export default Upgrade
+export default Upgrade;

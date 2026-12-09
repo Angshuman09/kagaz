@@ -1,4 +1,4 @@
-'use client'
+"use client";
 
 import type { LucideIcon } from "lucide-react";
 
@@ -26,13 +26,13 @@ export function ToolbarButton({
       disabled={disabled}
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
-      className={`grid h-8 w-8 shrink-0 place-items-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 disabled:pointer-events-none disabled:opacity-35 cursor-pointer ${
+      className={`grid h-8 w-8 shrink-0 place-items-center rounded-[8px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]/30 disabled:pointer-events-none disabled:opacity-35 cursor-pointer ${
         active
-          ? "bg-slate-100 text-slate-950"
-          : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+          ? "bg-[var(--brand-soft)] text-[var(--ink)]"
+          : "text-[var(--ink-muted)] hover:bg-[var(--bg)] hover:text-[var(--ink)]"
       }`}
     >
-      <Icon className="h-4 w-4" aria-hidden="true" />
+      <Icon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
     </button>
   );
 }
@@ -41,7 +41,7 @@ export function ToolbarDivider() {
   return (
     <span
       aria-hidden="true"
-      className="mx-1 h-5 w-px shrink-0 bg-slate-200"
+      className="mx-1 h-5 w-px shrink-0 bg-[var(--hairline)]"
     />
   );
 }

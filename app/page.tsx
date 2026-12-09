@@ -1,61 +1,42 @@
 "use client";
-import { StarIcon } from "lucide-react";
-import { GithubIcon } from "lucide-react";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { UserButton, useUser } from "@clerk/clerk-react";
 import { useRouter } from "next/navigation";
-import Pricing from "./pricing";
+import { Menu, X } from "lucide-react";
+import { UserButton, useUser } from "@clerk/clerk-react";
 import { useMutation } from "convex/react";
+import { motion } from "motion/react";
 import { api } from "@/convex/_generated/api";
-import { useEffect } from "react";
-import { Playfair_Display } from "next/font/google";
-import Footer from "@/components/footer";
 import Features from "@/components/features";
-import Faq from "@/components/faq";
-import { motion, type Variants } from "motion/react";
-
-const elegantFont = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
-
-const MotionLink = motion(Link);
-
-const pills = ["Lightning fast", "Secure & private", "AI-powered"];
-
-const pillContainer: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.08, delayChildren: 0.35 } },
-};
-
-const pillItem: Variants = {
-  hidden: { opacity: 0, y: 10 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: "easeOut" } },
-};
+import Pricing from "./pricing";
+import Footer from "@/components/footer";
 
 export default function Home() {
   const { user } = useUser();
   const router = useRouter();
-
   const createUser = useMutation(api.user.createUser);
-  // console.log(user)
+
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   useEffect(() => {
-    user && checkUser();
-  }, [user]);
-
-  const checkUser = async () => {
-    const result = await createUser({
-      email: user?.primaryEmailAddress?.emailAddress as string,
-      userName: user?.firstName as string,
-      imageUrl: user?.imageUrl as string,
+    if (!user) return;
+    void createUser({
+      email: user.primaryEmailAddress?.emailAddress as string,
+      userName: (user.firstName as string) || "Reader",
+      imageUrl: user.imageUrl as string,
     });
+  }, [user, createUser]);
 
-    console.log(result);
-  };
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-  const handleGetStarted = async () => {
+  const handleGetStarted = () => {
     if (user) {
       router.push("/dashboard");
     } else {
@@ -64,170 +45,209 @@ export default function Home() {
   };
 
   const scrollToSection = (id: string) => {
+    setMobileMenuOpen(false);
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: "smooth" });
     }
   };
+
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-slate-800">
-      {/* Header */}
-      <header className="sticky top-0 z-50 bg-[#FAFAFA]/95 backdrop-blur-sm border-b border-slate-200/50">
-        <nav className="container mx-auto px-4 sm:px-6 py-3 sm:py-4 flex justify-between items-center max-w-6xl">
-          <div
-            onClick={() => router.push("/")}
-            className="text-xl sm:text-2xl font-semibold text-slate-900 cursor-pointer"
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+      {/* 1. Navbar */}
+      <header
+        className={`sticky top-0 z-50 bg-[var(--bg)]/85 backdrop-blur-md transition-colors duration-200 ${
+          scrolled ? "border-b border-[var(--hairline)]" : "border-b border-transparent"
+        }`}
+      >
+        <nav className="mx-auto flex max-w-[1100px] items-center justify-between px-6 py-4">
+          <Link
+            href="/"
+            className="font-serif text-2xl font-medium tracking-tight text-[var(--ink)]"
           >
             कागज़
-          </div>
-          <div className="flex gap-2 sm:gap-4 items-center">
+          </Link>
+
+          {/* Desktop nav */}
+          <div className="hidden items-center gap-6 sm:flex">
             <button
+              type="button"
               onClick={() => scrollToSection("features")}
-              className="hidden sm:block text-slate-600 hover:text-slate-900 transition-colors text-xs sm:text-sm font-medium cursor-pointer"
+              className="text-sm text-[var(--ink-muted)] transition-colors duration-200 hover:text-[var(--ink)] cursor-pointer"
             >
               Features
             </button>
             <button
-              onClick={() => scrollToSection("faq")}
-              className="hidden sm:block text-slate-600 hover:text-slate-900 transition-colors text-xs sm:text-sm font-medium cursor-pointer"
-            >
-              FAQ
-            </button>
-            <button
+              type="button"
               onClick={() => scrollToSection("pricing")}
-              className="text-slate-600 hover:text-slate-900 transition-colors text-xs sm:text-sm font-medium cursor-pointer"
+              className="text-sm text-[var(--ink-muted)] transition-colors duration-200 hover:text-[var(--ink)] cursor-pointer"
             >
               Pricing
             </button>
             {!user ? (
               <>
-                <button
-                  onClick={() => router.push("/sign-in")}
-                  className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                <Link
+                  href="/sign-in"
+                  className="text-sm text-[var(--ink-muted)] transition-colors duration-200 hover:text-[var(--ink)]"
                 >
                   Log in
-                </button>
-                <button
-                  onClick={() => router.push("/sign-up")}
-                  className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium bg-slate-900 text-white hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+                </Link>
+                <Link
+                  href="/sign-up"
+                  className="inline-flex min-h-[40px] items-center rounded-[10px] bg-[var(--brand)] px-4 py-2 text-sm font-medium text-white transition-all duration-200 hover:-translate-y-px hover:bg-[var(--brand-hover)]"
                 >
                   Get started
-                </button>
+                </Link>
               </>
             ) : (
               <>
-                <button
-                  onClick={() => router.push("/dashboard")}
-                  className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium bg-slate-900 text-white hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+                <Link
+                  href="/dashboard"
+                  className="inline-flex min-h-[40px] items-center rounded-[10px] bg-[var(--brand)] px-4 py-2 text-sm font-medium text-white transition-all duration-200 hover:-translate-y-px hover:bg-[var(--brand-hover)]"
                 >
                   Dashboard
-                </button>
-
+                </Link>
                 <UserButton />
               </>
             )}
           </div>
+
+          {/* Mobile menu toggle */}
+          <div className="flex items-center gap-2 sm:hidden">
+            {user && <UserButton />}
+            <button
+              type="button"
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="grid h-11 w-11 place-items-center rounded-[10px] text-[var(--ink)] transition-colors hover:bg-[var(--brand-soft)] cursor-pointer"
+            >
+              {mobileMenuOpen ? (
+                <X className="h-5 w-5" strokeWidth={1.5} />
+              ) : (
+                <Menu className="h-5 w-5" strokeWidth={1.5} />
+              )}
+            </button>
+          </div>
         </nav>
+
+        {/* Mobile menu drawer */}
+        {mobileMenuOpen && (
+          <div className="border-t border-[var(--hairline)] bg-[var(--bg)] px-6 py-4 sm:hidden">
+            <div className="flex flex-col gap-1">
+              <button
+                type="button"
+                onClick={() => scrollToSection("features")}
+                className="flex min-h-[44px] items-center text-left text-base text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
+              >
+                Features
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection("pricing")}
+                className="flex min-h-[44px] items-center text-left text-base text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
+              >
+                Pricing
+              </button>
+              {!user ? (
+                <>
+                  <Link
+                    href="/sign-in"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex min-h-[44px] items-center text-base text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                  >
+                    Log in
+                  </Link>
+                  <Link
+                    href="/sign-up"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="mt-2 inline-flex min-h-[44px] items-center justify-center rounded-[10px] bg-[var(--brand)] px-[22px] py-3 text-sm font-medium text-white transition-colors hover:bg-[var(--brand-hover)]"
+                  >
+                    Get started
+                  </Link>
+                </>
+              ) : (
+                <Link
+                  href="/dashboard"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="mt-2 inline-flex min-h-[44px] items-center justify-center rounded-[10px] bg-[var(--brand)] px-[22px] py-3 text-sm font-medium text-white transition-colors hover:bg-[var(--brand-hover)]"
+                >
+                  Dashboard
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
       </header>
 
-      {/* Hero Section */}
-      <section className="container mx-auto px-4 sm:px-6 py-12 sm:py-20 text-center max-w-4xl">
-        <MotionLink
-          href="https://github.com/Angshuman09/kagaz"
-          target="_blank"
-          rel="noopener noreferrer"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: "easeOut" }}
-          className="group inline-flex items-center gap-2 px-3 py-1.5 mb-6 sm:mb-8 bg-white border border-slate-200 rounded-full text-xs font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all"
-        >
-          <GithubIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-beat transition-colors" />
-
-          <span className="hidden sm:inline">Star on GitHub</span>
-          <span className="sm:hidden">Star us</span>
-
-          <div className="w-px h-4 bg-black/10"></div>
-
-          <StarIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-colors text-yellow-400 group-hover:fill-yellow-400" />
-        </MotionLink>
-
-        <motion.h1
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.08, ease: "easeOut" }}
-          className="text-3xl sm:text-5xl md:text-6xl font-bold mb-4 sm:mb-6 text-slate-900 tracking-tight leading-tight px-2 font-(family-name:var(--font-outfit))"
-        >
-          Your{" "}
-          <span
-            className={`text-[#D4AF37] text-[1.08em] font-(family-name:var(--font-outfit))`}
+      <main>
+        {/* 2. Hero (centered) */}
+        <section className="mx-auto max-w-[1100px] px-6 py-16 text-center sm:py-24">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+            className="mx-auto max-w-[720px]"
           >
-            intelligent
-          </span>{" "}
-          notebook <br className="hidden sm:block" />
-          <span className="sm:hidden">for </span>
-          <span className="hidden sm:inline">for any </span>document.
-        </motion.h1>
-        <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.16, ease: "easeOut" }}
-          className="text-base sm:text-lg text-slate-600 mb-8 sm:mb-10 max-w-2xl mx-auto leading-relaxed px-4"
-        >
-          Write, organize, and ask questions. Kagaz turns your notes into
-          answers.
-        </motion.p>
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.24, ease: "easeOut" }}
-          className="flex flex-col sm:flex-row gap-3 justify-center px-4"
-        >
-          <button
-            onClick={handleGetStarted}
-            className="px-6 py-3 bg-slate-900 text-white font-medium rounded-lg hover:bg-slate-800 transition-all text-sm w-full sm:w-auto cursor-pointer"
-          >
-            Get started free →
-          </button>
-          <button
-            onClick={() => router.push("/video")}
-            className="px-6 py-3 bg-white text-slate-700 font-medium rounded-lg hover:bg-slate-50 border border-slate-200 transition-all text-sm w-full sm:w-auto cursor-pointer"
-          >
-            See how it works
-          </button>
-        </motion.div>
+            <h1 className="font-serif text-[40px] font-normal leading-[1.1] tracking-[-0.02em] text-[var(--ink)] sm:text-[64px] sm:font-medium">
+              Your intelligent notebook for any document.
+            </h1>
 
-        {/* Simple Feature Pills */}
-        <motion.div
-          variants={pillContainer}
-          initial="hidden"
-          animate="show"
-          className="flex flex-wrap gap-2 sm:gap-3 justify-center mt-8 sm:mt-12 px-4"
-        >
-          {pills.map((pill) => (
-            <motion.div
-              key={pill}
-              variants={pillItem}
-              whileHover={{ y: -2 }}
-              transition={{ type: "spring", stiffness: 300, damping: 20 }}
-              className="px-3 sm:px-4 py-2 bg-white border border-black/10 rounded-full text-xs sm:text-sm text-black flex items-center gap-2
-                transition-colors hover:shadow-sm hover:border-black/20"
+            <p className="mx-auto mt-6 max-w-[60ch] text-[16px] leading-[1.7] text-[var(--ink-muted)] sm:text-[17px]">
+              Write, organize, and ask questions. Kagaz turns your notes into
+              answers.
+            </p>
+
+            <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6">
+              <button
+                type="button"
+                onClick={handleGetStarted}
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[10px] bg-[var(--brand)] px-[22px] py-3 text-[15px] font-medium text-white transition-all duration-200 hover:-translate-y-px hover:bg-[var(--brand-hover)] sm:w-auto cursor-pointer"
+              >
+                Get started free
+              </button>
+
+              <Link
+                href="/video"
+                className="inline-flex min-h-[44px] items-center text-[15px] text-[var(--ink)] underline decoration-[var(--brand)] underline-offset-4 transition-colors duration-200 hover:text-[var(--brand)]"
+              >
+                See how it works
+              </Link>
+            </div>
+          </motion.div>
+        </section>
+
+        {/* 3 & 4. Highlights + Feature Showcase */}
+        <Features />
+
+        {/* Pricing */}
+        <Pricing />
+
+        {/* 5. Call to action */}
+        <section className="mx-auto max-w-[1100px] px-6 py-16 sm:py-24">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+            className="flex flex-col items-start justify-between gap-6 rounded-[16px] bg-[var(--brand-soft)] px-6 py-10 sm:flex-row sm:items-center sm:px-12 sm:py-16"
+          >
+            <p className="max-w-[640px] font-serif text-[28px] font-medium leading-[1.2] text-[var(--ink)] sm:text-[36px]">
+              Keep your documents and thoughts on the same page.
+            </p>
+
+            <button
+              type="button"
+              onClick={handleGetStarted}
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-[10px] bg-[var(--brand)] px-[22px] py-3 text-[15px] font-medium text-white transition-all duration-200 hover:-translate-y-px hover:bg-[var(--brand-hover)] cursor-pointer"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]"></span>
-              <span className="whitespace-nowrap">{pill}</span>
-            </motion.div>
-          ))}
-        </motion.div>
-      </section>
+              Get started free
+            </button>
+          </motion.div>
+        </section>
+      </main>
 
-      {/* Features Section */}
-      <Features />
-
-      {/* FAQ Section */}
-      <Faq />
-
-      {/* Pricing Section */}
-      <Pricing />
-      {/* Footer */}
+      {/* 6. Footer */}
       <Footer />
     </div>
   );

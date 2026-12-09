@@ -1,4 +1,4 @@
-'use client'
+"use client";
 
 import { Columns2, FileText, Maximize2, Minimize2, X } from "lucide-react";
 import { PdfViewer } from "./PdfViewer";
@@ -19,12 +19,16 @@ export function PdfPanel({
   return (
     <section
       aria-label="PDF viewer"
-      className="flex h-full min-h-0 flex-col overflow-hidden bg-white"
+      className="flex h-full min-h-0 flex-col overflow-hidden rounded-[16px] border border-[var(--hairline)] bg-[var(--surface)] shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
     >
-      <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-slate-200/80 px-3">
+      <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-[var(--hairline)] px-3">
         <div className="flex min-w-0 items-center gap-2">
-          <FileText size={14} className="shrink-0 text-slate-400" />
-          <span className="truncate text-xs font-medium text-slate-600">
+          <FileText
+            size={14}
+            strokeWidth={1.5}
+            className="shrink-0 text-[var(--ink-muted)]"
+          />
+          <span className="truncate text-xs font-medium text-[var(--ink-muted)]">
             PDF
           </span>
         </div>
@@ -36,9 +40,13 @@ export function PdfPanel({
             aria-pressed={mode === "split"}
             title="Split editor and PDF"
             onClick={() => onModeChange("split")}
-            className="grid h-7 w-7 place-items-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 cursor-pointer"
+            className={`grid h-8 w-8 place-items-center rounded-[8px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]/30 cursor-pointer ${
+              mode === "split"
+                ? "bg-[var(--brand-soft)] text-[var(--ink)]"
+                : "text-[var(--ink-muted)] hover:bg-[var(--bg)] hover:text-[var(--ink)]"
+            }`}
           >
-            <Columns2 size={14} />
+            <Columns2 size={14} strokeWidth={1.5} />
           </button>
 
           <button
@@ -47,9 +55,17 @@ export function PdfPanel({
             aria-pressed={focusMode}
             title={focusMode ? "Return to editor" : "PDF Focus"}
             onClick={() => onModeChange(focusMode ? "editor" : "focus")}
-            className="grid h-7 w-7 place-items-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 cursor-pointer"
+            className={`grid h-8 w-8 place-items-center rounded-[8px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]/30 cursor-pointer ${
+              focusMode
+                ? "bg-[var(--brand-soft)] text-[var(--ink)]"
+                : "text-[var(--ink-muted)] hover:bg-[var(--bg)] hover:text-[var(--ink)]"
+            }`}
           >
-            {focusMode ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+            {focusMode ? (
+              <Minimize2 size={14} strokeWidth={1.5} />
+            ) : (
+              <Maximize2 size={14} strokeWidth={1.5} />
+            )}
           </button>
 
           <button
@@ -57,9 +73,9 @@ export function PdfPanel({
             aria-label="Close PDF"
             title="Close PDF"
             onClick={() => onModeChange("editor")}
-            className="grid h-7 w-7 place-items-center rounded-md text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-200 cursor-pointer"
+            className="grid h-8 w-8 place-items-center rounded-[8px] text-[var(--ink-muted)] transition-colors duration-200 hover:bg-red-50 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-200 cursor-pointer"
           >
-            <X size={15} />
+            <X size={15} strokeWidth={1.5} />
           </button>
         </div>
       </div>

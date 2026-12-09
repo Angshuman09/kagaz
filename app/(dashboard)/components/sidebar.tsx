@@ -1,12 +1,12 @@
 "use client";
+
 import {
-  Upload,
-  Crown,
-  Menu,
-  X,
-  LayoutDashboard,
+  ArrowUpRight,
   HardDrive,
-  CrownIcon,
+  LayoutDashboard,
+  Menu,
+  Upload,
+  X,
 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -15,134 +15,143 @@ import { usePathname, useRouter } from "next/navigation";
 import { useUser } from "@clerk/clerk-react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import Image from "next/image";
 
 export const Sidebar = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const path = usePathname();
   const router = useRouter();
-
   const { user } = useUser();
 
+  const userEmail = user?.primaryEmailAddress?.emailAddress as string;
+
   const getAllFiles = useQuery(api.fileStorage.getUserFiles, {
-    userEmail: user?.primaryEmailAddress?.emailAddress as string,
+    userEmail,
   });
 
   const currentUser = useQuery(api.user.getUser, {
-    email: user?.primaryEmailAddress?.emailAddress as string,
+    email: userEmail,
   });
 
-  const progressValue =
-    getAllFiles && getAllFiles.length ? (getAllFiles.length / 5) * 100 : 0;
+  const fileCount = getAllFiles?.length ?? 0;
+  const progressValue = Math.min(100, (fileCount / 5) * 100);
 
   const navItemClass = (active: boolean) =>
     active
-      ? "flex items-center gap-3 px-3 py-2.5 rounded-lg w-full transition-colors font-medium text-sm bg-white border border-slate-200 text-slate-900 shadow-sm cursor-pointer"
-      : "flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 w-full border border-transparent hover:bg-white hover:border-slate-200 hover:text-slate-900 transition-colors font-medium text-sm cursor-pointer";
+      ? "flex min-h-[44px] w-full items-center gap-3 rounded-[10px] border border-[var(--hairline)] bg-[var(--surface)] px-3.5 py-2.5 text-sm font-medium text-[var(--ink)] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors duration-200 cursor-pointer"
+      : "flex min-h-[44px] w-full items-center gap-3 rounded-[10px] border border-transparent px-3.5 py-2.5 text-sm font-medium text-[var(--ink-muted)] transition-colors duration-200 hover:bg-[var(--surface)]/70 hover:text-[var(--ink)] cursor-pointer";
+
+  const navigate = (href: string) => {
+    setSidebarOpen(false);
+    router.push(href);
+  };
 
   return (
     <>
       <button
-        onClick={() => setSidebarOpen(!sidebarOpen)}
-        className="lg:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-white border border-slate-200 shadow-sm"
+        type="button"
+        aria-label={sidebarOpen ? "Close navigation" : "Open navigation"}
+        aria-expanded={sidebarOpen}
+        onClick={() => setSidebarOpen((prev) => !prev)}
+        className="fixed top-2.5 left-4 z-50 grid h-11 w-11 place-items-center rounded-[10px] border border-[var(--hairline)] bg-[var(--surface)] text-[var(--ink)] shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:hidden cursor-pointer"
       >
-        {sidebarOpen ? <X size={24} /> : <Menu size={24} />}
+        {sidebarOpen ? (
+          <X size={20} strokeWidth={1.5} />
+        ) : (
+          <Menu size={20} strokeWidth={1.5} />
+        )}
       </button>
 
-      {/* Overlay for mobile */}
       {sidebarOpen && (
         <div
-          className="lg:hidden fixed inset-0 bg-black/20 z-30"
+          className="fixed inset-0 z-30 bg-[#1C1C1A]/20 backdrop-blur-[1px] lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
+
       <aside
-        className={`
-          fixed lg:static inset-y-0 left-0 z-40
-          w-72 bg-[#FAFAFA] border-r border-slate-200/50
-          transform transition-transform duration-300 ease-in-out
-          ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
-          flex flex-col
-        `}
+        className={`fixed inset-y-0 left-0 z-40 flex w-72 shrink-0 flex-col border-r border-[var(--hairline)] bg-[var(--bg)] transition-transform duration-200 ease-out lg:static ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        }`}
       >
         {/* Logo */}
-        <div
-          onClick={() => router.push("/")}
-          className="h-16 flex items-center px-6 border-b border-slate-200/50 cursor-pointer"
-        >
-          <div className="flex items-center gap-2.5">
-            <Image src={"/logo.png"} width={20} height={20} alt="logo"/>
-            <div className="leading-tight">
-              <span className="text-lg font-semibold text-slate-900">कागज़</span>
-            </div>
-          </div>
+        <div className="flex h-16 items-center border-b border-[var(--hairline)] px-6">
+          <button
+            type="button"
+            onClick={() => navigate("/")}
+            className="font-serif text-2xl font-medium tracking-tight text-[var(--ink)] cursor-pointer"
+          >
+            कागज़
+          </button>
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 px-4 py-5 space-y-2">
-          <button
-            onClick={() => router.push("/dashboard")}
-            className={navItemClass(path === "/dashboard")}
-          >
-            <LayoutDashboard size={18} />
-            <span>Dashboard</span>
-          </button>
-
+        <nav className="flex-1 space-y-2 px-4 py-6">
           <FileUpload>
             <Button
-              disabled={
-                getAllFiles?.length === 5 && currentUser?.upgrade === false
-              }
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg w-full bg-slate-900 text-white hover:bg-slate-800 transition-colors cursor-pointer font-medium text-sm shadow-sm"
+              disabled={fileCount >= 5 && currentUser?.upgrade === false}
+              className="mb-4 min-h-[44px] w-full justify-start gap-3 px-3.5 text-sm font-medium"
             >
-              <Upload size={18} />
+              <Upload size={17} strokeWidth={1.5} />
               <span>Upload PDF</span>
             </Button>
           </FileUpload>
 
           <button
-            onClick={() => router.push("/dashboard/upgrade")}
+            type="button"
+            onClick={() => navigate("/dashboard")}
+            className={navItemClass(path === "/dashboard")}
+          >
+            <LayoutDashboard size={17} strokeWidth={1.5} />
+            <span>Documents</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate("/dashboard/upgrade")}
             className={navItemClass(path === "/dashboard/upgrade")}
           >
-            <Crown size={18} className="text-[#D4AF37]" />
+            <ArrowUpRight size={17} strokeWidth={1.5} />
             <span>Upgrade</span>
-            <span className="ml-auto text-[10px] font-bold bg-[#D4AF37] text-black px-2 py-0.5 rounded-full tracking-wide">
-              PRO
+            <span className="ml-auto text-xs font-medium text-[var(--brand)]">
+              Pro
             </span>
           </button>
         </nav>
 
-        {/* Progress Section */}
+        {/* Storage Progress */}
         {currentUser?.upgrade === false && (
-          <div className="p-4 border-t border-slate-200/50 space-y-3">
-            <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm">
-              <div className="flex items-center justify-between mb-2.5">
-                <span className="flex items-center gap-1.5 text-sm font-medium text-slate-700">
-                  <HardDrive size={14} className="text-slate-400" />
-                  Storage
+          <div className="space-y-3 border-t border-[var(--hairline)] p-4">
+            <div className="rounded-[16px] border border-[var(--hairline)] bg-[var(--surface)] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+              <div className="mb-2.5 flex items-center justify-between">
+                <span className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-muted)]">
+                  <HardDrive size={14} strokeWidth={1.5} />
+                  Library
                 </span>
-                <span className="text-sm font-semibold text-slate-900">
-                  {getAllFiles?.length}/5 PDFs
+                <span className="text-xs font-medium text-[var(--ink)]">
+                  {fileCount} / 5 PDFs
                 </span>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200/80">
+
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--brand-soft)]">
                 <div
-                  className="h-full rounded-full bg-[#D4AF37] transition-all duration-500"
+                  className="h-full rounded-full bg-[var(--brand)] transition-all duration-300"
                   style={{ width: `${progressValue}%` }}
                 />
               </div>
-              <p className="text-xs text-slate-500 mt-2.5">
-                {5 - (getAllFiles?.length || 0)} upload
-                {5 - (getAllFiles?.length || 0) !== 1 ? "s" : ""} remaining on
-                free plan
+
+              <p className="mt-2.5 text-xs text-[var(--ink-muted)]">
+                {Math.max(0, 5 - fileCount)} upload
+                {Math.max(0, 5 - fileCount) !== 1 ? "s" : ""} remaining on free
+                plan
               </p>
             </div>
 
             <button
-              onClick={() => router.push("/dashboard/upgrade")}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 cursor-pointer text-white text-sm font-semibold transition-colors"
+              type="button"
+              onClick={() => navigate("/dashboard/upgrade")}
+              className="flex min-h-[44px] w-full items-center justify-center rounded-[10px] border border-[var(--hairline)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors duration-200 hover:bg-[var(--brand-soft)] cursor-pointer"
             >
-              Upgrade Plan
+              Upgrade to Pro
             </button>
           </div>
         )}

@@ -36,7 +36,7 @@ export function FloatingToolbar({ editor }: { editor: Editor }) {
         from !== to &&
         editor.state.doc.textBetween(from, to, " ").trim().length > 0
       }
-      className="z-50 rounded-lg border border-slate-200 bg-white p-1 shadow-lg"
+      className="z-50 rounded-[12px] border border-[var(--hairline)] bg-[var(--surface)] p-1 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
     >
       <div
         role="toolbar"

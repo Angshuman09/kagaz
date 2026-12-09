@@ -1,4 +1,5 @@
 "use client";
+
 import { UserButton, useUser } from "@clerk/clerk-react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -10,53 +11,53 @@ const Header = ({ name }: { name: string }) => {
   const createUser = useMutation(api.user.createUser);
   useEffect(() => {
     if (!user) return;
-    createUser({
-      email: user?.primaryEmailAddress?.emailAddress as string,
-      userName: user?.firstName as string,
-      imageUrl: user?.imageUrl as string,
+    void createUser({
+      email: user.primaryEmailAddress?.emailAddress as string,
+      userName: (user.firstName as string) || "Reader",
+      imageUrl: user.imageUrl as string,
     });
   }, [user, createUser]);
 
   const getUser = useQuery(api.user.getUser, {
     email: user?.primaryEmailAddress?.emailAddress as string,
   });
-  console.log(getUser);
 
   return (
-    <header className="h-16 sticky top-0 z-30 bg-[#FAFAFA]/95 backdrop-blur-sm border-b border-slate-200/50 px-4 lg:px-8 flex items-center justify-between">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-[var(--hairline)] bg-[var(--bg)]/90 px-4 backdrop-blur-md lg:px-8">
       <div className="flex items-center gap-4">
-        <div className="hidden lg:block">
-          <h1 className="text-lg font-semibold tracking-tight text-slate-900">{name}</h1>
+        <div className="ml-14 lg:ml-0">
+          <h1 className="font-serif text-xl font-medium tracking-tight text-[var(--ink)]">
+            {name}
+          </h1>
           {name !== "Upgrade" && (
-            <p className="text-xs text-slate-500">Manage your documents</p>
+            <p className="hidden text-xs text-[var(--ink-muted)] sm:block">
+              Your documents and notes
+            </p>
           )}
-        </div>
-        <div className="lg:hidden">
-          <h1 className="text-lg font-semibold text-slate-900 ml-12">{name}</h1>
         </div>
       </div>
 
       {/* Profile */}
       <div className="flex items-center gap-3">
-        <div className="hidden sm:block text-right">
-          <p className="text-sm font-medium text-slate-900">
+        <div className="hidden text-right sm:block">
+          <p className="text-sm font-medium text-[var(--ink)]">
             {user?.firstName}
           </p>
           <p
             className={`text-xs ${
               getUser?.upgrade
-                ? "text-[#9A7B1F] font-medium"
-                : "text-slate-500"
+                ? "font-medium text-[var(--brand)]"
+                : "text-[var(--ink-muted)]"
             }`}
           >
-            {getUser && getUser?.upgrade == true ? "Pro plan" : "Free plan"}
+            {getUser?.upgrade ? "Pro plan" : "Free plan"}
           </p>
         </div>
         <UserButton
           appearance={{
             elements: {
-              userButtonAvatar: "w-12 h-12", // Tailwind classes
-              userButtonTrigger: "p-2",
+              userButtonAvatar: "w-9 h-9",
+              userButtonTrigger: "p-1",
             },
           }}
         />
