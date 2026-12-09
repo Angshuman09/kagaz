@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { UserButton } from "@clerk/nextjs";
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Editor } from "@tiptap/react";
 import {
   Ellipsis,
@@ -50,6 +50,24 @@ export const WorkspaceHeader = ({
   const { fileId } = useParams();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const moreButtonRef = useRef<HTMLButtonElement>(null);
+  const moreMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (
+        !moreButtonRef.current?.contains(target) &&
+        !moreMenuRef.current?.contains(target)
+      ) {
+        setMoreOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [moreOpen]);
 
   const HandleSave = async () => {
     if (!editor || saveState === "saving") return;
@@ -170,13 +188,18 @@ export const WorkspaceHeader = ({
         <div
           className="relative"
           onKeyDown={(event) => {
-            if (event.key === "Escape") setMoreOpen(false);
+            if (event.key === "Escape") {
+              setMoreOpen(false);
+              moreButtonRef.current?.focus();
+            }
           }}
         >
           <button
+            ref={moreButtonRef}
             type="button"
             aria-label="More actions"
             aria-expanded={moreOpen}
+            aria-controls="kagaz-more-actions"
             onClick={() => setMoreOpen((current) => !current)}
             className="grid h-8 w-8 place-items-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 cursor-pointer"
           >
@@ -185,6 +208,8 @@ export const WorkspaceHeader = ({
 
           {moreOpen && (
             <div
+              ref={moreMenuRef}
+              id="kagaz-more-actions"
               role="menu"
               className="absolute right-0 top-10 z-[60] w-44 rounded-lg border border-slate-200 bg-white p-1 shadow-lg"
             >

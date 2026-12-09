@@ -185,6 +185,7 @@ export function AiAssistant({
   const [hasSelection, setHasSelection] = useState(false);
   const [selectedPreview, setSelectedPreview] = useState("");
   const savedSelectionRef = useRef<AiSelectionCapture | null>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const loadingRef = useRef(false);
   const contentInsertedRef = useRef(false);
@@ -225,6 +226,7 @@ export function AiAssistant({
   const closeAssistant = () => {
     abortRef.current?.abort();
     setOpen(false);
+    triggerRef.current?.focus();
   };
 
   const runAi = async (actionId: AiActionId) => {
@@ -382,6 +384,7 @@ export function AiAssistant({
   return (
     <div className="relative">
       <button
+        ref={triggerRef}
         id="kagaz-ai-trigger"
         type="button"
         aria-label="Open AI assistant"

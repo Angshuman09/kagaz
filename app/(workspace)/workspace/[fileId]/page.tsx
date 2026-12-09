@@ -1,6 +1,6 @@
 'use client'
 
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import { useQuery } from 'convex/react'
 import { api } from '@/convex/_generated/api'
 import StarterKit from '@tiptap/starter-kit'
@@ -13,6 +13,8 @@ import { useEditor } from '@tiptap/react'
 import { WorkspaceHeader } from '../../components/workspace-header'
 import { PdfPanel, type PdfMode } from '../../components/PdfPanel'
 import { TextEditor } from '../../components/textEditor'
+import { WorkspaceState } from '../../components/WorkspaceState'
+import { WorkspaceErrorBoundary } from '../../components/WorkspaceErrorBoundary'
 import { EditorLink } from '../../components/editor/EditorLink'
 import { useEditorAutosave } from '../../components/editor/useEditorAutosave'
 import { WorkspaceSkeleton } from '@/app/skeleton/workspace-skeleton'
@@ -116,6 +118,7 @@ function getSmallScreenSnapshot(): boolean {
 
 const Workspace = () => {
   const { fileId } = useParams()
+  const router = useRouter()
   const pdfMode = useSyncExternalStore<PdfMode>(
     subscribePdfPreferences,
     readStoredPdfMode,
@@ -206,7 +209,15 @@ const Workspace = () => {
   }, [pdfMode, pdfWidth, isSmallScreen, getFileRecord])
 
   if (!fileId) {
-    return <div className="p-8 text-sm text-slate-500">File not found</div>
+    return (
+      <WorkspaceState
+        role="alert"
+        title="File not found"
+        description="This document link is incomplete. Return to your dashboard and open a PDF."
+        actionLabel="Back to dashboard"
+        onAction={() => router.push("/dashboard")}
+      />
+    )
   }
 
   if (getFileRecord === undefined) {
@@ -214,7 +225,15 @@ const Workspace = () => {
   }
 
   if (getFileRecord.length === 0) {
-    return <div className="p-8 text-sm text-slate-500">File not found</div>
+    return (
+      <WorkspaceState
+        role="alert"
+        title="Document not found"
+        description="This PDF may have been deleted, or the link may be incorrect."
+        actionLabel="Back to dashboard"
+        onAction={() => router.push("/dashboard")}
+      />
+    )
   }
 
   const file = getFileRecord[0]
@@ -317,4 +336,10 @@ const Workspace = () => {
   )
 }
 
-export default Workspace
+export default function WorkspacePage() {
+  return (
+    <WorkspaceErrorBoundary>
+      <Workspace />
+    </WorkspaceErrorBoundary>
+  )
+}

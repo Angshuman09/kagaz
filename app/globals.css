@@ -294,4 +294,47 @@
     content: attr(data-placeholder);
     pointer-events: none;
   }
+
+  .ProseMirror hr {
+    margin: 1.5rem 0;
+    border-color: oklch(0.9 0.01 255);
+  }
+
+  .ProseMirror img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+  }
+
+  .ProseMirror .is-editor-empty::before {
+    color: oklch(0.65 0.01 255);
+  }
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid oklch(0.65 0.02 255);
+    outline-offset: 2px;
+  }
+
+  button,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  * {
+    scrollbar-color: oklch(0.82 0.01 255) transparent;
+    scrollbar-width: thin;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
