@@ -10,16 +10,8 @@ const INSERT_BATCH_SIZE = 16;
 const DELETE_BATCH_SIZE = 25;
 const SEARCH_LIMIT = 15;
 
-// Embeddings run through OpenRouter (Nemotron, free tier) instead of Google —
-// Google's free tier caps embedding at 100 requests/minute and quota failures
-// were breaking ingestion. CRITICAL: LangChain's embeddings wrapper silently
-// converts failed calls into EMPTY vectors that get stored as valid-looking
-// rows and can never be found by vector search, so we never use it here —
-// embedding failures must throw loudly or the PDF looks ingested but is
-// unsearchable. OpenRouter's :free models have their own rate limits, so
-// requests are batched generously, sequenced, and retried with backoff.
 const OPENROUTER_EMBED_URL = "https://openrouter.ai/api/v1/embeddings";
-const DEFAULT_EMBED_MODEL = "nvidia/nemotron-3-embed-1b:free";
+const DEFAULT_EMBED_MODEL = "nvidia/nemotron-3.5-embed-1b:free";
 const EMBED_BATCH_SIZE = 64; // one request per ~64 chunks (32K token context)
 const EMBED_BATCH_DELAY_MS = 1500; // pace batch requests to respect rate limits
 const EMBED_MAX_ATTEMPTS = 4;
@@ -33,7 +25,7 @@ function embedModel(): string {
 }
 
 // Calls OpenRouter's embeddings endpoint. Throws a descriptive error if the
-// response is incomplete — ingestion must never store garbage embeddings.
+// response is incomplete: ingestion must never store garbage embeddings.
 async function callEmbeddings(input: string[]): Promise<number[][]> {
     const apiKey = process.env.OPENROUTER_API_KEY;
     if (!apiKey) {
@@ -110,7 +102,7 @@ async function replaceFileEmbeddings(
         deleted = await ctx.runMutation(internal.fileStorage.deleteDocumentsBatch, { fileId });
     }
 
-    for (let i = 0; i < texts.length; i += INSERT_BATCH_SIZE) {
+    for (let i = 0; i < texts.length; i += INSERT_BATCH_SIZE) { 
         await Promise.all(
             texts.slice(i, i + INSERT_BATCH_SIZE).map((text, offset) =>
                 ctx.runMutation(internal.langchain.db.insert, {
@@ -143,8 +135,6 @@ export const ingest = action({
     },
 });
 
-// Re-extracts and re-embeds an already-uploaded file. Repairs files whose
-// embeddings were lost to a failed or silently-corrupted upload.
 export const reingestFile = action({
     args: {
         fileId: v.string()

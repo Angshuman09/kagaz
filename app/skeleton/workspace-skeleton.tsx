@@ -3,68 +3,43 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export const WorkspaceSkeleton = () => {
     return (
-        <div className="flex flex-col h-screen">
+        <div className="flex h-dvh flex-col bg-slate-50/70">
             {/* Header Skeleton */}
-            <div className="border-b p-4">
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <Skeleton className="h-8 w-8 rounded" />
-                        <Skeleton className="h-6 w-48" />
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Skeleton className="h-9 w-24" />
-                        <Skeleton className="h-9 w-24" />
-                    </div>
+            <div className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200/80 bg-white px-4">
+                <div className="flex items-center gap-3">
+                    <Skeleton className="h-8 w-8 rounded-md" />
+                    <Skeleton className="h-4 w-36 sm:w-48" />
+                </div>
+                <div className="flex items-center gap-2">
+                    <Skeleton className="hidden h-8 w-14 sm:block" />
+                    <Skeleton className="h-8 w-12" />
+                    <Skeleton className="h-8 w-16" />
+                    <Skeleton className="h-8 w-8" />
                 </div>
             </div>
 
-            {/* Main Content Area */}
-            <div className="flex-1 overflow-hidden p-4">
-                <div className="flex h-full gap-2">
-                    {/* Left Panel - Note Taking Skeleton */}
-                    <div className="flex-1 flex flex-col gap-3 border rounded-lg p-4">
-                        <Skeleton className="h-8 w-3/4" />
-                        <div className="space-y-2">
-                            <Skeleton className="h-4 w-full" />
-                            <Skeleton className="h-4 w-full" />
-                            <Skeleton className="h-4 w-5/6" />
-                            <Skeleton className="h-4 w-full" />
-                            <Skeleton className="h-4 w-4/5" />
-                        </div>
-                        <div className="space-y-2 mt-4">
+            {/* Editor-first content */}
+            <div className="min-h-0 flex-1 p-3 sm:p-4">
+                <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl bg-white">
+                    <div className="h-12 shrink-0 border-b border-slate-200 px-4 py-3">
+                        <Skeleton className="h-5 w-64 max-w-full" />
+                    </div>
+
+                    <div className="mx-auto w-full max-w-3xl flex-1 space-y-4 px-5 py-8 sm:px-8 sm:py-12 lg:px-12">
+                        <Skeleton className="h-9 w-2/3" />
+                        <Skeleton className="h-4 w-full" />
+                        <Skeleton className="h-4 w-full" />
+                        <Skeleton className="h-4 w-5/6" />
+                        <Skeleton className="h-4 w-full" />
+                        <Skeleton className="h-4 w-4/5" />
+                        <div className="space-y-3 pt-4">
                             <Skeleton className="h-4 w-full" />
                             <Skeleton className="h-4 w-full" />
                             <Skeleton className="h-4 w-3/4" />
                         </div>
-                    </div>
-
-                    {/* Resize Handle Visual */}
-                    <div className="w-2 cursor-col-resize hover:bg-gray-200 transition-colors rounded" />
-
-                    {/* Right Panel - PDF Viewer Skeleton */}
-                    <div className="flex-1 border rounded-lg p-4">
-                        <div className="flex flex-col h-full gap-4">
-                            {/* PDF Toolbar */}
-                            <div className="flex items-center justify-between border-b pb-3">
-                                <div className="flex gap-2">
-                                    <Skeleton className="h-8 w-8" />
-                                    <Skeleton className="h-8 w-8" />
-                                </div>
-                                <Skeleton className="h-8 w-32" />
-                                <div className="flex gap-2">
-                                    <Skeleton className="h-8 w-8" />
-                                    <Skeleton className="h-8 w-8" />
-                                </div>
-                            </div>
-
-                            {/* PDF Content */}
-                            <div className="flex-1 bg-gray-50 rounded flex items-center justify-center">
-                                <div className="space-y-4 w-full max-w-2xl px-8">
-                                    <Skeleton className="h-64 w-full" />
-                                    <Skeleton className="h-4 w-3/4 mx-auto" />
-                                    <Skeleton className="h-4 w-2/3 mx-auto" />
-                                </div>
-                            </div>
+                        <div className="space-y-3 pt-4">
+                            <Skeleton className="h-4 w-full" />
+                            <Skeleton className="h-4 w-2/3" />
                         </div>
                     </div>
                 </div>

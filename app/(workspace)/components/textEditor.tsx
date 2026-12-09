@@ -1,11 +1,11 @@
 'use client'
+
 import { EditorExtension } from './Editor-extension'
-import { useEditor, EditorContent } from '@tiptap/react'
+import { EditorContent, Editor } from '@tiptap/react'
 import { useQuery } from 'convex/react'
 import { api } from '@/convex/_generated/api'
 import { useParams } from 'next/navigation'
 import { useEffect } from 'react'
-import { Editor } from '@tiptap/react'
 
 interface EditorExtensionProps {
     editor: Editor | null
@@ -15,8 +15,6 @@ export const TextEditor = ({editor}: EditorExtensionProps) => {
 
     const { fileId } = useParams();
     const getNotes = useQuery(api.notes.getNotes, fileId ? { fileId: fileId as string } : "skip");
-
-    
 
     useEffect(() => {
         // Only load saved content once the query has resolved AND a note exists.
@@ -32,15 +30,17 @@ export const TextEditor = ({editor}: EditorExtensionProps) => {
     }
 
     return (
-        <div className='border border-slate-200 rounded-xl bg-white shadow-sm overflow-hidden flex flex-col h-full'>
+        <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl bg-white">
             {/* Toolbar */}
-            <div className="shrink-0 z-10 sticky top-0 bg-white">
+            <div className="sticky top-0 z-10 shrink-0 border-b border-slate-200/80 bg-white/95 backdrop-blur-sm">
                 <EditorExtension editor={editor} />
             </div>
 
             {/* Editor Area */}
-            <div className="flex-1 overflow-y-auto custom-scrollbar bg-white">
-                <EditorContent editor={editor} />
+            <div className="min-h-0 flex-1 overflow-y-auto">
+                <div className="mx-auto min-h-full w-full max-w-3xl px-5 py-8 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
+                    <EditorContent editor={editor} />
+                </div>
             </div>
         </div>
     )

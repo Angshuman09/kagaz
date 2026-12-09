@@ -3,24 +3,6 @@ import { NextResponse } from "next/server";
 import { WebPDFLoader } from "@langchain/community/document_loaders/web/pdf"
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 
-// const pdfUrl = "https://canny-wildcat-286.convex.cloud/api/storage/0668aed2-2a90-416e-9c06-639172abd75a";
-
-// PDF URL
-//    ↓
-// fetch()
-//    ↓
-// Binary bytes
-//    ↓
-// Blob (in-memory file)
-//    ↓
-// PDF Parser
-//    ↓
-// Text extraction
-//    ↓
-// LangChain Documents
-//    ↓
-// JSON response
-
 export const GET = async (req: Request) => {
     const { searchParams } = new URL(req.url);
     const pdfUrl = searchParams.get('pdfUrl');

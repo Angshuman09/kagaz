@@ -1,6 +1,6 @@
 export const PdfViewer = ({ fileUrl }: { fileUrl: string }) => {
     return (
-        <div className="relative h-full w-full overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm">
+        <div className="relative h-full w-full overflow-hidden rounded-xl bg-white">
             <iframe
                 src={fileUrl + "#toolbar=0"}
                 title="PDF viewer"

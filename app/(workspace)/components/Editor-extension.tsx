@@ -124,7 +124,7 @@ function markdownToHtml(markdown: string): string {
 }
 
 export const EditorExtension = ({ editor }: EditorExtensionProps) => {
-  const [isActive, setIsActive] = useState(false);
+  const [, setIsActive] = useState(false);
   const { user } = useUser();
   const [loading, setLoading] = useState(false);
   // Ref guard so a double-click / re-render can't start two concurrent streams
@@ -333,10 +333,10 @@ Use markdown for formatting: **bold** for emphasis, *italic* for italic, - for b
   };
 
   return (
-    <div className="bg-linear-to-b from-white to-gray-50/50 border-b border-gray-200/80 px-6 py-3 rounded-t-xl shadow-sm backdrop-blur-sm">
+    <div className="bg-white px-3 py-2">
       <div className="flex items-center gap-2 flex-wrap">
         {/* Unified Toolbar Group */}
-        <div className="flex items-center gap-0.5 px-2 py-1.5 bg-white rounded-lg border border-gray-200/60 shadow-sm">
+        <div className="flex items-center gap-0.5 px-1 py-1">
           {/* Headings */}
           <button
             onClick={() =>
@@ -495,6 +495,8 @@ Use markdown for formatting: **bold** for emphasis, *italic* for italic, - for b
 
         {/* AI Button - Separate but cohesive */}
         <button
+          id="kagaz-ai-trigger"
+          type="button"
           onClick={() => onAiClick()}
           disabled={loading}
           className="flex items-center gap-2 px-3 py-1.5 bg-[#d8b131] hover:bg-[#D4AF37] text-white rounded-lg shadow-sm hover:shadow-md transition-all duration-150 font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed"

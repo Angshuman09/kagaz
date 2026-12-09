@@ -2,9 +2,6 @@ import { action, internalMutation, internalQuery, mutation, query } from "./_gen
 import { internal } from "./_generated/api";
 import { v } from "convex/values";
 
-// How many embedding rows we delete per batch. Each batch runs as its own
-// function execution, so we stay well under Convex's 16MB read limit per
-// execution (each row contains a 3072-dimension vector).
 const DOCUMENTS_DELETE_BATCH_SIZE = 25;
 
 export const generateUploadUrl = mutation({

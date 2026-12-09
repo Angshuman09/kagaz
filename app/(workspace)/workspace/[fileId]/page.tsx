@@ -15,6 +15,7 @@ import { WorkspaceHeader } from '../../components/workspace-header'
 import { PdfViewer } from '../../components/PdfViewer'
 import { TextEditor } from '../../components/textEditor'
 import { WorkspaceSkeleton } from '@/app/skeleton/workspace-skeleton'
+import { useState } from 'react'
 
 import {
   Group as PanelGroup,
@@ -24,6 +25,7 @@ import {
 
 const Workspace = () => {
   const { fileId } = useParams()
+  const [pdfVisible, setPdfVisible] = useState(false)
 
   const getFileRecord = useQuery(
     api.fileStorage.getFileData,
@@ -31,35 +33,35 @@ const Workspace = () => {
   )
 
   const editor = useEditor({
-        extensions: [
-            StarterKit.configure({
-                underline: false,
-                link: false,
-            }),
-            Placeholder.configure({
-                placeholder: 'Start writing your amazing document...',
-            }),
-            TextAlign.configure({
-                types: ['heading', 'paragraph'],
-            }),
-            Underline,
-            Link.configure({
-                openOnClick: false,
-            }),
-            Image,
-            Highlight,
-        ],
-        editorProps: {
-            attributes: {
-                class: 'prose prose-slate max-w-none focus:outline-none min-h-[500px] px-8 py-6',
-            },
-        },
-        content: '',
-        immediatelyRender: false,
-    })
+    extensions: [
+      StarterKit.configure({
+        underline: false,
+        link: false,
+      }),
+      Placeholder.configure({
+        placeholder: 'Start writing your amazing document...',
+      }),
+      TextAlign.configure({
+        types: ['heading', 'paragraph'],
+      }),
+      Underline,
+      Link.configure({
+        openOnClick: false,
+      }),
+      Image,
+      Highlight,
+    ],
+    editorProps: {
+      attributes: {
+        class: 'prose prose-slate max-w-none focus:outline-none min-h-[55vh]',
+      },
+    },
+    content: '',
+    immediatelyRender: false,
+  })
 
   if (!fileId) {
-    return <div>file not fount</div>
+    return <div className="p-8 text-sm text-slate-500">File not found</div>
   }
 
   if (getFileRecord === undefined) {
@@ -67,28 +69,55 @@ const Workspace = () => {
   }
 
   if (getFileRecord.length === 0) {
-    return <div>File not found</div>
+    return <div className="p-8 text-sm text-slate-500">File not found</div>
   }
 
   const file = getFileRecord[0]
 
   return (
-    <div className="flex flex-col h-screen bg-slate-50/70">
-      <WorkspaceHeader editor={editor} fileName={file.fileName} />
+    <div className="flex h-dvh flex-col bg-slate-50/70">
+      <WorkspaceHeader
+        editor={editor}
+        fileName={file.fileName}
+        pdfVisible={pdfVisible}
+        onTogglePdf={() => setPdfVisible((current) => !current)}
+        onOpenAi={() => {
+          editor?.commands.focus()
+          document.getElementById("kagaz-ai-trigger")?.focus()
+        }}
+      />
 
-      <div className="flex-1 overflow-hidden p-4">
-        <PanelGroup orientation="horizontal" className="h-full">
-          <Panel defaultSize={50} minSize={20} className="h-full">
+      <main className="min-h-0 flex-1 overflow-hidden p-3 sm:p-4">
+        <PanelGroup
+          id="workspace-panels"
+          orientation="horizontal"
+          className="h-full min-h-0"
+        >
+          <Panel id="editor" minSize={30} className="min-w-0">
             <TextEditor editor={editor} />
           </Panel>
 
-          <PanelResizeHandle className="mx-1 w-1.5 cursor-col-resize rounded-full bg-slate-200/70 hover:bg-indigo-300 transition-colors" />
-
-          <Panel defaultSize={50} minSize={20} className="h-full">
-            <PdfViewer fileUrl={file.fileUrl} />
-          </Panel>
+          {pdfVisible && (
+            <>
+              <PanelResizeHandle
+                id="editor-pdf-resize"
+                className="mx-1 w-1.5 cursor-col-resize rounded-full bg-slate-200/70 transition-colors hover:bg-slate-400"
+              />
+              <Panel
+                id="pdf"
+                defaultSize={30}
+                minSize={20}
+                maxSize={50}
+                className="min-w-0"
+              >
+                <div id="pdf-panel" className="h-full">
+                  <PdfViewer fileUrl={file.fileUrl} />
+                </div>
+              </Panel>
+            </>
+          )}
         </PanelGroup>
-      </div>
+      </main>
     </div>
   )
 }
