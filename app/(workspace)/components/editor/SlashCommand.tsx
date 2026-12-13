@@ -4,30 +4,31 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Editor } from "@tiptap/react";
 import type { LucideIcon } from "lucide-react";
 import {
-  Bold,
-  Code,
+  CheckSquare,
   Heading1,
   Heading2,
   Heading3,
-  Italic,
-  Link2,
   List,
   ListOrdered,
+  Minus,
   Pilcrow,
   Quote,
   SquareCode,
-  Strikethrough,
-  Underline,
 } from "lucide-react";
 import type { EditorRange } from "./links";
-import { insertLink } from "./links";
+import {
+  findBlockAtPosition,
+  focusBlockById,
+  getBlocks,
+  turnBlockTypeById,
+} from "./blocks";
 
-interface SlashState {
+export interface SlashState {
   range: EditorRange;
   query: string;
 }
 
-interface SlashCommandDefinition {
+export interface SlashCommandDefinition {
   id: string;
   title: string;
   description: string;
@@ -36,7 +37,11 @@ interface SlashCommandDefinition {
   run: (editor: Editor, range: EditorRange) => void;
 }
 
-const slashCommands: SlashCommandDefinition[] = [
+/**
+ * Block commands only (BUILD.md Phase 3). Inline-mark commands were
+ * removed: formatting belongs to the toolbar / floating menu.
+ */
+export const slashCommands: SlashCommandDefinition[] = [
   {
     id: "paragraph",
     title: "Paragraph",
@@ -74,42 +79,6 @@ const slashCommands: SlashCommandDefinition[] = [
       editor.chain().focus().deleteRange(range).setHeading({ level: 3 }).run(),
   },
   {
-    id: "bold",
-    title: "Bold",
-    description: "Strong emphasis",
-    keywords: ["strong", "bold"],
-    icon: Bold,
-    run: (editor, range) =>
-      editor.chain().focus().deleteRange(range).toggleBold().run(),
-  },
-  {
-    id: "italic",
-    title: "Italic",
-    description: "Emphasize text",
-    keywords: ["emphasis", "italic"],
-    icon: Italic,
-    run: (editor, range) =>
-      editor.chain().focus().deleteRange(range).toggleItalic().run(),
-  },
-  {
-    id: "underline",
-    title: "Underline",
-    description: "Underline text",
-    keywords: ["underline"],
-    icon: Underline,
-    run: (editor, range) =>
-      editor.chain().focus().deleteRange(range).toggleUnderline().run(),
-  },
-  {
-    id: "strike",
-    title: "Strikethrough",
-    description: "Cross out text",
-    keywords: ["strike", "strikethrough", "delete"],
-    icon: Strikethrough,
-    run: (editor, range) =>
-      editor.chain().focus().deleteRange(range).toggleStrike().run(),
-  },
-  {
     id: "bullet",
     title: "Bullet list",
     description: "Create a simple list",
@@ -122,10 +91,19 @@ const slashCommands: SlashCommandDefinition[] = [
     id: "numbered",
     title: "Numbered list",
     description: "Create an ordered list",
-    keywords: ["ol", "ordered", "numbers", "list"],
+    keywords: ["ol", "ordered", "number", "numbers", "list"],
     icon: ListOrdered,
     run: (editor, range) =>
       editor.chain().focus().deleteRange(range).toggleOrderedList().run(),
+  },
+  {
+    id: "todo",
+    title: "Todo",
+    description: "Track a task with a checkbox",
+    keywords: ["todo", "check", "task", "checkbox", "checklist"],
+    icon: CheckSquare,
+    run: (editor, range) =>
+      editor.chain().focus().deleteRange(range).toggleTaskList().run(),
   },
   {
     id: "quote",
@@ -146,25 +124,32 @@ const slashCommands: SlashCommandDefinition[] = [
       editor.chain().focus().deleteRange(range).toggleCodeBlock().run(),
   },
   {
-    id: "inline-code",
-    title: "Inline code",
-    description: "Mark code inline",
-    keywords: ["code", "monospace"],
-    icon: Code,
-    run: (editor, range) =>
-      editor.chain().focus().deleteRange(range).toggleCode().run(),
-  },
-  {
-    id: "link",
-    title: "Link",
-    description: "Insert or edit a link",
-    keywords: ["url", "href", "link"],
-    icon: Link2,
-    run: (editor, range) => insertLink(editor, range),
+    id: "divider",
+    title: "Divider",
+    description: "Visual separator",
+    keywords: ["divider", "hr", "rule", "separator", "line"],
+    icon: Minus,
+    run: (editor, range) => {
+      // Replace the (empty) slash block with a divider, then move focus
+      // to the block after it so typing continues in the right place.
+      const block = findBlockAtPosition(editor.state.doc, range.from);
+      if (!block?.id || !turnBlockTypeById(editor, block.id, { type: "horizontalRule" })) {
+        editor.chain().focus().deleteRange(range).setHorizontalRule().run();
+        return;
+      }
+      const blocks = getBlocks(editor.state.doc);
+      const index = blocks.findIndex((b) => b.id === block.id);
+      const next = blocks[index + 1];
+      if (next?.id) {
+        focusBlockById(editor, next.id);
+      } else {
+        editor.commands.focus();
+      }
+    },
   },
 ];
 
-function filteredSlashCommands(query: string) {
+export function filteredSlashCommands(query: string) {
   const normalized = query.trim().toLowerCase();
   if (!normalized) return slashCommands;
 
@@ -176,7 +161,12 @@ function filteredSlashCommands(query: string) {
   );
 }
 
-function findSlashQuery(editor: Editor): SlashState | null {
+/**
+ * Slash commands trigger only in an empty block: the cursor's parent must
+ * contain nothing but the "/query" being typed (nothing before the slash,
+ * nothing after the cursor). Typing "/" mid-sentence stays plain text.
+ */
+export function findSlashQuery(editor: Editor): SlashState | null {
   const { selection } = editor.state;
   if (!selection.empty || !editor.isFocused) return null;
 
@@ -189,14 +179,14 @@ function findSlashQuery(editor: Editor): SlashState | null {
     "\0",
     "\0",
   );
-  const match = textBeforeCursor.match(/(?:^|\s)\/([\w-]*)$/);
+  const match = textBeforeCursor.match(/^\/([\w-]*)$/);
   if (!match) return null;
 
-  const matchStart = match.index ?? 0;
-  const slashOffset = match[0].lastIndexOf("/");
-  const from = selection.from - match[0].length + slashOffset;
-  // matchStart is retained as a guard for runtimes without RegExp.index.
-  if (matchStart < 0 || from < 0) return null;
+  // Nothing may follow the cursor in this block either.
+  if ($from.parent.textContent !== textBeforeCursor) return null;
+
+  const from = selection.from - match[0].length;
+  if (from < 0) return null;
 
   return {
     range: { from, to: selection.from },
@@ -209,18 +199,40 @@ export function SlashCommand({ editor }: { editor: Editor }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const menuRef = useRef<HTMLDivElement>(null);
   const queryRef = useRef("");
+  // Set on Escape: don't reopen for the identical "/query" at the same
+  // position (e.g. on the next arrow-key selection update). Typing more
+  // (query changes) or deleting the slash reopens/clears normally.
+  const dismissedRef = useRef<{ from: number; query: string } | null>(null);
 
   const closeSlash = useCallback(() => {
     setSlashState(null);
     queryRef.current = "";
   }, []);
 
+  const dismissSlash = useCallback(() => {
+    if (slashState) {
+      dismissedRef.current = { from: slashState.range.from, query: slashState.query };
+    }
+    closeSlash();
+  }, [closeSlash, slashState]);
+
   useEffect(() => {
     const syncSlash = () => {
       const next = findSlashQuery(editor);
       if (!next) {
+        dismissedRef.current = null;
         setSlashState(null);
         queryRef.current = "";
+        return;
+      }
+
+      const dismissed = dismissedRef.current;
+      if (
+        dismissed &&
+        dismissed.from === next.range.from &&
+        dismissed.query === next.query
+      ) {
+        setSlashState(null);
         return;
       }
 
@@ -273,7 +285,7 @@ export function SlashCommand({ editor }: { editor: Editor }) {
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
-        closeSlash();
+        dismissSlash();
         return;
       }
 
@@ -320,7 +332,7 @@ export function SlashCommand({ editor }: { editor: Editor }) {
 
     dom.addEventListener("keydown", handleKeyDown, true);
     return () => dom.removeEventListener("keydown", handleKeyDown, true);
-  }, [closeSlash, editor, filteredCommands, runCommand, selectedIndex, slashState]);
+  }, [dismissSlash, editor, filteredCommands, runCommand, selectedIndex, slashState]);
 
   useEffect(() => {
     if (!slashState) return;
