@@ -9,7 +9,9 @@ import {
   getBlocks,
   insertBlock,
   moveBlockById,
+  focusBlockById,
   moveBlockToIndex,
+  turnBlockTypeById,
   updateBlockTextById,
 } from "./blocks";
 import { ensureBlockIds } from "./BlockId";
@@ -220,6 +222,84 @@ describe("block operations", () => {
 
     expect(findBlockAtPosition(e.state.doc, alpha.from + 1)?.id).toBe(alpha.id);
     expect(findBlockAtPosition(e.state.doc, beta.from + 1)?.id).toBe(beta.id);
+  });
+
+  it("inserts a block before a given block", () => {
+    const e = createEditor("<p>Alpha</p><p>Gamma</p>");
+    const [alpha] = getBlocks(e.state.doc);
+
+    insertBlock(e, { type: "paragraph", text: "Before", beforeBlockId: alpha.id });
+    expect(texts(e)).toEqual(["Before", "Alpha", "Gamma"]);
+  });
+
+  it("turns a paragraph into heading/list/quote/code preserving text, marks and id", () => {
+    const e = createEditor("<p>Alpha <strong>bold</strong></p><p>Beta</p>");
+    const [alpha, beta] = getBlocks(e.state.doc);
+
+    expect(turnBlockTypeById(e, alpha.id!, { type: "heading", level: 2 })).toBe(true);
+    let blocks = getBlocks(e.state.doc);
+    expect(blocks[0].type).toBe("heading");
+    expect(blocks[0].id).toBe(alpha.id);
+    expect(blocks[0].node.textContent).toBe("Alpha bold");
+    expect(e.getHTML()).toContain("<strong>bold</strong>");
+    expect(blocks[1].id).toBe(beta.id);
+
+    expect(turnBlockTypeById(e, alpha.id!, { type: "bulletList" })).toBe(true);
+    blocks = getBlocks(e.state.doc);
+    expect(blocks[0].type).toBe("bulletList");
+    expect(blocks[0].node.textContent).toBe("Alpha bold");
+
+    expect(turnBlockTypeById(e, alpha.id!, { type: "taskList" })).toBe(true);
+    blocks = getBlocks(e.state.doc);
+    expect(blocks[0].type).toBe("taskList");
+    expect(blocks[0].node.textContent).toBe("Alpha bold");
+
+    expect(turnBlockTypeById(e, alpha.id!, { type: "blockquote" })).toBe(true);
+    blocks = getBlocks(e.state.doc);
+    expect(blocks[0].type).toBe("blockquote");
+    expect(blocks[0].node.textContent).toBe("Alpha bold");
+
+    expect(turnBlockTypeById(e, alpha.id!, { type: "codeBlock" })).toBe(true);
+    blocks = getBlocks(e.state.doc);
+    expect(blocks[0].type).toBe("codeBlock");
+    expect(blocks[0].node.textContent).toBe("Alpha bold");
+
+    // Turning into the same type/level is a no-op.
+    expect(turnBlockTypeById(e, alpha.id!, { type: "codeBlock" })).toBe(false);
+    expect(turnBlockTypeById(e, alpha.id!, { type: "heading", level: 3 })).toBe(true);
+    expect(turnBlockTypeById(e, alpha.id!, { type: "heading", level: 1 })).toBe(true);
+    expect(getBlocks(e.state.doc)[0].node.attrs.level).toBe(1);
+  });
+
+  it("turns a multi-item list into one text block per item", () => {
+    const e = createEditor(
+      "<ul><li><p>One</p></li><li><p>Two</p></li></ul><p>After</p>",
+    );
+    const [list, after] = getBlocks(e.state.doc);
+
+    expect(turnBlockTypeById(e, list.id!, { type: "paragraph" })).toBe(true);
+
+    const blocks = getBlocks(e.state.doc);
+    expect(blocks.map((b) => b.type)).toEqual([
+      "paragraph",
+      "paragraph",
+      "paragraph",
+    ]);
+    expect(texts(e)).toEqual(["One", "Two", "After"]);
+    expect(blocks[0].id).toBe(list.id);
+    expect(blocks[2].id).toBe(after.id);
+    expect(new Set(ids(e)).size).toBe(3);
+  });
+
+  it("focuses a block by id", () => {
+    const e = createEditor("<p>Alpha</p><p>Beta</p>");
+    const [alpha, beta] = getBlocks(e.state.doc);
+
+    expect(focusBlockById(e, beta.id!)).toBe(true);
+    expect(e.state.selection.from).toBe(beta.from + 1);
+    expect(focusBlockById(e, alpha.id!, "end")).toBe(true);
+    expect(e.state.selection.from).toBe(alpha.to - 1);
+    expect(focusBlockById(e, "missing-id")).toBe(false);
   });
 
   it("loads an empty document as a single identified empty paragraph", () => {

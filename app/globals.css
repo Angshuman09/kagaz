@@ -360,6 +360,11 @@
     pointer-events: none;
   }
 
+  .ProseMirror .kagaz-block-selected {
+    background-color: var(--brand-soft);
+    border-radius: 6px;
+  }
+
   .ProseMirror hr {
     margin: 1.5rem 0;
     border-color: var(--hairline);

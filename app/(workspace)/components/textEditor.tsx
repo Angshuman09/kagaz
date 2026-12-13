@@ -1,6 +1,7 @@
 "use client";
 
 import { EditorExtension } from "./Editor-extension";
+import { BlockActions } from "./editor/BlockActions";
 import { EditorContent, Editor } from "@tiptap/react";
 
 interface EditorExtensionProps {
@@ -23,7 +24,11 @@ export const TextEditor = ({ editor, onSave }: EditorExtensionProps) => {
       {/* Editor Area */}
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto min-h-full w-full max-w-[680px] px-5 py-8 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
-          <EditorContent editor={editor} />
+          {/* Relative anchor for the block hover handle overlay. */}
+          <div className="relative min-h-full">
+            <BlockActions editor={editor} />
+            <EditorContent editor={editor} />
+          </div>
         </div>
       </div>
     </div>
