@@ -3,19 +3,13 @@
 import { useParams, useRouter } from 'next/navigation'
 import { useQuery } from 'convex/react'
 import { api } from '@/convex/_generated/api'
-import StarterKit from '@tiptap/starter-kit'
-import Placeholder from '@tiptap/extension-placeholder'
-import TextAlign from '@tiptap/extension-text-align'
-import Underline from '@tiptap/extension-underline'
-import Image from '@tiptap/extension-image'
-import Highlight from '@tiptap/extension-highlight'
 import { useEditor } from '@tiptap/react'
 import { WorkspaceHeader } from '../../components/workspace-header'
 import { PdfPanel, type PdfMode } from '../../components/PdfPanel'
 import { TextEditor } from '../../components/textEditor'
 import { WorkspaceState } from '../../components/WorkspaceState'
 import { WorkspaceErrorBoundary } from '../../components/WorkspaceErrorBoundary'
-import { EditorLink } from '../../components/editor/EditorLink'
+import { createEditorExtensions } from '../../components/editor/extensions'
 import { useEditorAutosave } from '../../components/editor/useEditorAutosave'
 import { WorkspaceSkeleton } from '@/app/skeleton/workspace-skeleton'
 import {
@@ -144,24 +138,7 @@ const Workspace = () => {
   )
 
   const editor = useEditor({
-    extensions: [
-      StarterKit.configure({
-        underline: false,
-        link: false,
-      }),
-      Placeholder.configure({
-        placeholder: 'Start writing your amazing document...',
-      }),
-      TextAlign.configure({
-        types: ['heading', 'paragraph'],
-      }),
-      Underline,
-      EditorLink.configure({
-        openOnClick: false,
-      }),
-      Image,
-      Highlight,
-    ],
+    extensions: createEditorExtensions(),
     editorProps: {
       attributes: {
         class: 'prose max-w-none focus:outline-none min-h-[55vh]',
