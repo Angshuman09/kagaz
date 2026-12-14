@@ -8,6 +8,7 @@ import TaskList from "@tiptap/extension-task-list";
 import TaskItem from "@tiptap/extension-task-item";
 import { EditorLink } from "./EditorLink";
 import { BlockId } from "./BlockId";
+import { BlockKeymap } from "./BlockKeymap";
 
 /**
  * Single source of truth for the editor schema. Extracted from the workspace
@@ -36,5 +37,6 @@ export function createEditorExtensions() {
       nested: true,
     }),
     BlockId,
+    BlockKeymap,
   ];
 }

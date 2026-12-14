@@ -15,7 +15,10 @@ export const TextEditor = ({ editor, onSave }: EditorExtensionProps) => {
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-[16px] border border-[var(--hairline)] bg-[var(--surface)] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+    <div
+      data-kagaz-editor-card
+      className="flex h-full min-h-0 flex-col overflow-hidden rounded-[16px] border border-[var(--hairline)] bg-[var(--surface)] shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+    >
       {/* Toolbar */}
       <div className="sticky top-0 z-10 shrink-0 border-b border-[var(--hairline)] bg-[var(--surface)]/95 backdrop-blur-sm">
         <EditorExtension editor={editor} onSave={onSave} />

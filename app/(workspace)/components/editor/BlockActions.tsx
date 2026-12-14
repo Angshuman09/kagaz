@@ -185,27 +185,101 @@ export function BlockActions({ editor }: { editor: Editor }) {
   // Track hovered block, drag-and-drop targets, and keep anchors in sync.
   useEffect(() => {
     const dom = editor.view.dom;
+    // Listen at the whole editor card, not just the editor DOM. The handle
+    // sits to the LEFT of the text, outside the editor DOM: listening on the
+    // DOM made moving toward the +/grip buttons fire `mouseleave`, hiding the
+    // very buttons being aimed at. The card also covers the gutter gap.
+    const container =
+      (dom.closest("[data-kagaz-editor-card]") as HTMLElement | null) ??
+      dom.parentElement ??
+      dom;
+
+    const isHandleOrMenuTarget = (target: EventTarget | null) =>
+      target instanceof Node &&
+      (handleRef.current?.contains(target) === true ||
+        menuRef.current?.contains(target) === true);
+
+    /** Nearest top-level block row to `clientY`, used when the pointer is in
+     * the gutter beside the editor where ProseMirror reports no position. */
+    const blockAtRow = (clientY: number) => {
+      let best: { block: BlockInfo; distance: number } | null = null;
+      for (const block of getBlocks(editor.state.doc)) {
+        const el = blockDOMEl(block.from);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.height === 0 && rect.width === 0) continue;
+        const distance =
+          clientY < rect.top
+            ? rect.top - clientY
+            : clientY > rect.bottom
+              ? clientY - rect.bottom
+              : 0;
+        if (!best || distance < best.distance) best = { block, distance };
+      }
+      // Small tolerance so a pointer just above/below a block (or in the
+      // margin between blocks) still resolves to that block.
+      return best && best.distance <= 32 ? best.block : null;
+    };
 
     const blockAtCoordinates = (clientX: number, clientY: number) => {
       const coords = editor.view.posAtCoords({ left: clientX, top: clientY });
-      if (!coords) return null;
-      return findBlockAtPosition(editor.state.doc, coords.pos);
+      if (!coords) return blockAtRow(clientY);
+      return (
+        findBlockAtPosition(editor.state.doc, coords.pos) ??
+        blockAtRow(clientY)
+      );
+    };
+
+    let hideTimer: number | null = null;
+    const cancelHide = () => {
+      if (hideTimer !== null) {
+        window.clearTimeout(hideTimer);
+        hideTimer = null;
+      }
+    };
+    const hide = () => {
+      cancelHide();
+      hoverIdRef.current = null;
+      setHoverId(null);
+      setAnchor(null);
+    };
+    // Brief grace period: crossing a seam (gutter, block margin) briefly
+    // producing no position must not flicker the handle away.
+    const scheduleHide = () => {
+      cancelHide();
+      hideTimer = window.setTimeout(hide, 150);
     };
 
     const onMouseMove = (event: MouseEvent) => {
+      cancelHide();
       if (dragIdRef.current) return;
+      // Over the handle/menu itself: keep the current hover/anchor as-is.
+      if (isHandleOrMenuTarget(event.target)) return;
+      if (menuIdRef.current) return;
       const block = blockAtCoordinates(event.clientX, event.clientY);
-      const id = block?.id ?? null;
+      // No resolvable block (e.g. far below the content): keep the current
+      // hover rather than hiding mid-approach; real exit is handled below.
+      if (!block) return;
+      const id = block.id ?? null;
       if (id === hoverIdRef.current) return;
       hoverIdRef.current = id;
       setHoverId(id);
       setAnchor(id ? computeAnchor(id) : null);
     };
 
-    const onMouseLeave = () => {
-      hoverIdRef.current = null;
-      setHoverId(null);
-      setAnchor(null);
+    const onMouseLeave = (event: MouseEvent) => {
+      // Moving onto the handle/menu (position: fixed menu counts as outside
+      // the card) must not hide the handle.
+      if (isHandleOrMenuTarget(event.relatedTarget)) return;
+      if (menuIdRef.current) return;
+      scheduleHide();
+    };
+
+    const syncAnchor = () => {
+      const id = menuIdRef.current ?? hoverIdRef.current;
+      if (!id) return;
+      const next = computeAnchor(id);
+      if (next) setAnchor(next);
     };
 
     const onDragOver = (event: DragEvent) => {
@@ -238,7 +312,10 @@ export function BlockActions({ editor }: { editor: Editor }) {
     };
 
     const onDragLeave = (event: DragEvent) => {
-      if (event.relatedTarget instanceof Node && dom.contains(event.relatedTarget)) {
+      if (
+        event.relatedTarget instanceof Node &&
+        container.contains(event.relatedTarget)
+      ) {
         return;
       }
       dropRef.current = null;
@@ -285,20 +362,23 @@ export function BlockActions({ editor }: { editor: Editor }) {
       if (focusId) setAnchor(computeAnchor(focusId));
     };
 
-    dom.addEventListener("mousemove", onMouseMove);
-    dom.addEventListener("mouseleave", onMouseLeave);
-    dom.addEventListener("dragover", onDragOver);
-    dom.addEventListener("dragleave", onDragLeave);
-    dom.addEventListener("drop", onDrop);
+    container.addEventListener("mousemove", onMouseMove);
+    container.addEventListener("mouseleave", onMouseLeave);
+    container.addEventListener("dragover", onDragOver);
+    container.addEventListener("dragleave", onDragLeave);
+    container.addEventListener("drop", onDrop);
+    window.addEventListener("scroll", syncAnchor, true);
     editor.on("update", onUpdate);
     editor.on("selectionUpdate", onUpdate);
 
     return () => {
-      dom.removeEventListener("mousemove", onMouseMove);
-      dom.removeEventListener("mouseleave", onMouseLeave);
-      dom.removeEventListener("dragover", onDragOver);
-      dom.removeEventListener("dragleave", onDragLeave);
-      dom.removeEventListener("drop", onDrop);
+      cancelHide();
+      container.removeEventListener("mousemove", onMouseMove);
+      container.removeEventListener("mouseleave", onMouseLeave);
+      container.removeEventListener("dragover", onDragOver);
+      container.removeEventListener("dragleave", onDragLeave);
+      container.removeEventListener("drop", onDrop);
+      window.removeEventListener("scroll", syncAnchor, true);
       editor.off("update", onUpdate);
       editor.off("selectionUpdate", onUpdate);
     };
